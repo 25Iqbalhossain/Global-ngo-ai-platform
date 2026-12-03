@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>অ্যানালিটিক রিপোর্ট</title>
+  <link rel="preload" href="assets/fonts/nikosh.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 data-i18n="title">অ্যানালিটিক রিপোর্ট</h1>
+  </header>
+
+  <form class="query" id="qform">
+    <textarea id="q" rows="1" maxlength="500" spellcheck="false" aria-label="প্রশ্ন লিখুন"
+      placeholder="যেমন: কক্সবাজারের এনজিওতে কর্মরত বিদেশী বিশেষজ্ঞদের তালিকা, প্রকল্প অনুসারে"></textarea>
+    <div class="qbar">
+      <div class="echo" id="echo"></div>
+      <button type="submit" class="submit" id="submit" data-i18n="submit">সাবমিট করুন</button>
+    </div>
+  </form>
+
+  <main class="report" id="report" aria-live="polite"><div class="loading" data-i18n="loading">রিপোর্ট লোড হচ্ছে…</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# FD-2 project year (fd2_forms.prokolpo_year_fd_two, free text) -> canonical label.
+# Used by fields.fd2.project_year (value_map: fd2_year in semantic_layer.yaml).
+#
+# Real DB (checked 2026-11-04): '১ম বছর' 1,938 · '২য় বছর' 480 · '৩য় বছর' 147 · '৪র্থ বছর' 41 · '৫ম বছর' 19 ·
+# '1' 24 · NULL 114, plus ~400 rows where several labels were concatenated into one cell
+# ('২য় বছর0২য় বছর৩য় বছর' …). Those cannot be read reliably and are listed under `invalid` (shown as
+# "Not recorded"). tests/test_live_db.py fails when a new spelling appears: add it here.
+
+map:
+  ১ম বছর: [১ম, "1", "১", ১ম বছর।, প্রথম বছর]
+  ২য় বছর: [২য়, "2", "২", দ্বিতীয় বছর]
+  ৩য় বছর: [৩য়, "3", "৩", তৃতীয় বছর]
+  ৪র্থ বছর: [৪র্থ, "4", "৪", চতুর্থ বছর]
+  ৫ম বছর: [৫ম, "5", "৫", পঞ্চম বছর]
+
+invalid:
+  - "0"
+  - ২য় বছর0২য় বছর৩য় বছর          # 237
+  - ২য় বছর0২য় বছর২য় বছর          # 107
+  - ২য় বছর0২য় বছর১ম বছর          # 39
+  - ২য় বছর0২য় বছর0               # 12
+  - ২য় বছর0১ম বছর9                # 4
+  - ২য় বছর0১ম বছর7                # 1
+  - ২য় বছর0১ম বছর8                # 1

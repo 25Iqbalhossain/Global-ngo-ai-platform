@@ -1,0 +1,1071 @@
+# =====================================================================
+# Semantic layer for ngoaborangebd_db
+# ---------------------------------------------------------------------
+# This file is the single source of truth that maps human words to SQL.
+# The parser only knows what is declared here (+ language_bn.yaml and the
+# DB gazetteer). The compiler only emits expressions declared here, so
+# user text can never reach SQL except as bound parameters.
+#
+# Expression templates (rendered per dialect by app/core/dialects.py):
+#   {today}            -> CURDATE() / date('now')
+#   {num:<col>}        -> CAST(<col> AS DECIMAL(18,2)) / CAST(<col> AS REAL)
+#   {age:<col>}        -> TIMESTAMPDIFF(YEAR, <col>, CURDATE()) / julianday math
+#   {add_days:<n>}     -> DATE_ADD(CURDATE(), INTERVAL n DAY) / date('now','+n day')
+#   {year:<col>} {month:<col>}
+#   {date:<col>}       -> parses a TEXT date column with mixed formats (ISO, M/D/YYYY, D/M/YYYY) into
+#                         a real date; NULL for junk. Use it for every varchar date that is not clean ISO.
+# Table aliases used in expressions MUST be declared under `tables`.
+# A field may add `filter_expr` (boolean SQL with `$cond`) for many-valued data; see project.donor.
+# =====================================================================
+
+tables:
+  n:  fd_one_forms
+  dv: divisions
+  ds: districts
+  uz: upazilas
+  p:  fd6_forms
+  e:  fd9_forms
+  # First-listed donor per project (one row per fd6Id). A derived table, not a plain table: the real
+  # donor_organization_information has one row per project x donor x budget year and no index on fd6Id,
+  # so a correlated subquery per project times out. GROUP BY makes MySQL materialise + auto-index it.
+  dn: "(SELECT donor_organization_information.fd6Id AS fd6Id, MIN(donors.name) AS name FROM donor_organization_information JOIN (SELECT fd6Id AS fid, MIN(id) AS first_id FROM donor_organization_information GROUP BY fd6Id) first_donor ON first_donor.first_id = donor_organization_information.id JOIN donors ON donors.id = donor_organization_information.donor_id GROUP BY donor_organization_information.fd6Id)"
+  # FD-7 emergency relief. Base row = one APPROVED project x working area (fd7_form_prokolpo_areas). In the real DB
+  # the *_name columns hold IDs (districts.id etc.) as text; a cell listing several IDs ('1,2') or 'NF' gets no
+  # area (shown as "Not recorded"). Area budgets add up to the project cost; relief is counted where it is
+  # delivered (only 100 of 1,845 areas are in the NGO's own district). Draft/Submitted/Ongoing applications excluded.
+  ra: "(SELECT a.id AS id, a.fd7_form_id AS fd7_form_id, CASE WHEN a.division_name NOT LIKE '%,%' THEN a.division_name END AS division_id, CASE WHEN a.district_name NOT LIKE '%,%' THEN a.district_name END AS district_id, CASE WHEN a.upozila_name NOT LIKE '%,%' THEN a.upozila_name END AS upazila_id, a.allocated_budget AS allocated_budget, a.number_of_beneficiaries AS beneficiaries FROM fd7_form_prokolpo_areas a JOIN fd7_forms f ON f.id = a.fd7_form_id WHERE f.status = 'Accepted')"
+  r:  fd7_forms
+  rv: divisions
+  rd: districts
+  ru: upazilas
+  # FC-1 one-time foreign donations: one row per application (fc1_forms). No approval status exists in the real
+  # DB (status NULL for 1,280 of 1,282, dg_approval always 0), so all applications count. Donors live in
+  # donation_receive_details -> donors (only 534 of 1,282 applications have donation lines); fx = the
+  # first-listed donor per application (one row per fc1_form_id; 31 applications list several donors).
+  fc: fc1_forms
+  fx: "(SELECT d.fc1_form_id AS fc1_form_id, MIN(TRIM(x.name)) AS name, MIN(x.country) AS country FROM donation_receive_details d JOIN (SELECT fc1_form_id AS fid, MIN(id) AS first_id FROM donation_receive_details GROUP BY fc1_form_id) first_line ON first_line.first_id = d.id JOIN donors x ON x.id = d.donor_id GROUP BY d.fc1_form_id)"
+  # FD-2 fund-release requests (yearly), for FD-6 projects (fd2_forms), FD-7 relief (fd2_form_for_fd7_forms) and FC-1
+  # donations (fd2_form_for_fc1_forms), in one base `fr`. Exact duplicates (same source, parent, amount, year label
+  # and release text: 122 + 81 + 3 rows in the real DB) are removed by the GROUP BY. FC-1 FD-2s take the NGO from the
+  # FC-1 application (their own fd_one_form_id matches an NGO in 2 of 979 rows). parent_key is unique across sources.
+  # No usable status ('Review' for every FD-6 FD-2, empty otherwise); last-year achievements are empty (not used).
+  fr: "(SELECT MIN(x.uid) AS id, x.source AS source, x.parent_id AS parent_id, x.parent_key AS parent_key, MIN(x.ngo_id) AS ngo_id, x.amount AS amount, x.year_label AS year_label, x.release_txt AS release_txt, MIN(x.project_name) AS project_name FROM (SELECT f.id AS uid, 'fd6' AS source, f.fd_six_form_id + 0 AS parent_id, f.fd_six_form_id + 0 AS parent_key, f.fd_one_form_id AS ngo_id, f.proposed_rebate_amount_bangladeshi_taka AS amount, f.prokolpo_year_fd_two AS year_label, f.amount_withdrawn_year AS release_txt, f.ngo_prokolpo_name AS project_name FROM fd2_forms f UNION ALL SELECT g.id + 10000000, 'fd7', g.fd7_form_id, g.fd7_form_id + 10000000, g.fd_one_form_id, g.proposed_rebate_amount_bangladeshi_taka, g.prokolpo_year_fd_two, g.release_date, COALESCE(NULLIF(TRIM(g.ngo_prokolpo_name), ''), s7.ngo_prokolpo_name) FROM fd2_form_for_fd7_forms g LEFT JOIN fd7_forms s7 ON s7.id = g.fd7_form_id UNION ALL SELECT h.id + 20000000, 'fc1', h.fc1_form_id, h.fc1_form_id + 20000000, c1.fd_one_form_id, h.proposed_rebate_amount_bangladeshi_taka, NULL, h.release_date, COALESCE(NULLIF(TRIM(h.ngo_prokolpo_name), ''), c1.prokolpo_name) FROM fd2_form_for_fc1_forms h LEFT JOIN fc1_forms c1 ON c1.id = h.fc1_form_id) x GROUP BY x.source, x.parent_id, x.parent_key, x.amount, x.year_label, x.release_txt)"
+  # per FD-6 project: sum of its (de-duplicated) FD-2 release requests, to compare with the approved budget
+  fb: "(SELECT y.fd_six_form_id + 0 AS fd6_id, SUM(CAST(REPLACE(y.amount, ',', '') AS DECIMAL(18,2))) AS released FROM (SELECT DISTINCT fd_six_form_id, proposed_rebate_amount_bangladeshi_taka AS amount, prokolpo_year_fd_two, amount_withdrawn_year FROM fd2_forms) y GROUP BY y.fd_six_form_id + 0)"
+  # Sector-wise expenditure (subject `spend`): one row per approved FD-6 project (budget), approved FD-7 relief
+  # project (sum of its area allocations, as entities.relief) and FC-1 donation (amount). Sector = subject_id ->
+  # project_subjects (37 sectors). ~57 rows list several sectors ('7,5,1'): shown once as 'Multiple sectors' (money is
+  # not split or double counted); empty / unknown -> NULL ("Not recorded"). ids are unique across sources (+10M / +20M).
+  # These are approved / proposed budgets: actual spending (FD-4.1 audit sectors) has only 5 rows in the real DB.
+  sx: "(SELECT p.id AS id, 'fd6' AS source, p.fd_one_form_id AS ngo_id, CASE WHEN p.subject_id LIKE '%,%' THEN 'Multiple sectors' ELSE REPLACE(s.name, '  ', ' ') END AS sector, p.ngo_prokolpo_total_budget AS amount, p.ngo_prokolpo_approval_date AS approval_txt, p.ngo_prokolpo_name AS name FROM fd6_forms p LEFT JOIN project_subjects s ON s.id = p.subject_id + 0 WHERE p.status = 'Accepted' UNION ALL SELECT g.id + 10000000, 'fd7', g.fd_one_form_id, CASE WHEN g.subject_id LIKE '%,%' THEN 'Multiple sectors' ELSE REPLACE(t.name, '  ', ' ') END, (SELECT SUM(CAST(a.allocated_budget AS DECIMAL(18,2))) FROM fd7_form_prokolpo_areas a WHERE a.fd7_form_id = g.id), g.ngo_prokolpo_approval_date, g.ngo_prokolpo_name FROM fd7_forms g LEFT JOIN project_subjects t ON t.id = g.subject_id + 0 WHERE g.status = 'Accepted' UNION ALL SELECT h.id + 20000000, 'fc1', h.fd_one_form_id, CASE WHEN h.subject_id LIKE '%,%' THEN 'Multiple sectors' ELSE REPLACE(u.name, '  ', ' ') END, h.total_amount, h.ngo_prokolpo_approval_date, h.prokolpo_name FROM fc1_forms h LEFT JOIN project_subjects u ON u.id = h.subject_id + 0)"
+  # FD-8 registration renewal (BA "এফডি-৮ নবায়ন তথ্য"). Base row = a registered NGO with a registration end date
+  # (cancelled and in-process applications excluded). The real ngo_renew_infos has a handful of rows, so renewal
+  # status is read from the registration end date; rl = the NGO's renewal applications (latest date, count).
+  rn: "(SELECT id, reg_start_date, reg_end_date FROM fd_one_forms WHERE reg_end_date IS NOT NULL AND LOWER(COALESCE(status, '')) NOT IN ('cancelled', 'canceled', 'ongoing', 'submitted'))"
+  rl: "(SELECT fd_one_form_id AS ngo_id, MAX(created_at) AS last_at, COUNT(*) AS apps FROM ngo_renew_infos GROUP BY fd_one_form_id)"
+  # BA FD-6 report. Main sector: fd6_forms.subject_id -> project_subjects (a list '7,5' shows as "Multiple sectors").
+  ps: project_subjects
+  # SDGs: s_d_g_development_goals rows with type 'fd6' (fc1_form_id holds the FD-6 id; several rows per goal = targets).
+  # goal is '3' or a JSON list '["3"]' (first goal used; junk rows dropped). sg = distinct project x goal (grouping fans out one row per goal),
+  # sl = the project's goals as one text (list columns).
+  sg: "(SELECT DISTINCT g.fc1_form_id AS fd6_id, CASE REPLACE(REPLACE(REPLACE(g.goal, '[', ''), ']', ''), '\"', '') + 0 WHEN 1 THEN 'SDG 1' WHEN 2 THEN 'SDG 2' WHEN 3 THEN 'SDG 3' WHEN 4 THEN 'SDG 4' WHEN 5 THEN 'SDG 5' WHEN 6 THEN 'SDG 6' WHEN 7 THEN 'SDG 7' WHEN 8 THEN 'SDG 8' WHEN 9 THEN 'SDG 9' WHEN 10 THEN 'SDG 10' WHEN 11 THEN 'SDG 11' WHEN 12 THEN 'SDG 12' WHEN 13 THEN 'SDG 13' WHEN 14 THEN 'SDG 14' WHEN 15 THEN 'SDG 15' WHEN 16 THEN 'SDG 16' WHEN 17 THEN 'SDG 17' END AS goal FROM s_d_g_development_goals g WHERE g.type = 'fd6' AND REPLACE(REPLACE(REPLACE(g.goal, '[', ''), ']', ''), '\"', '') + 0 BETWEEN 1 AND 17)"
+  sl: "(SELECT t.fd6_id AS fd6_id, GROUP_CONCAT(DISTINCT t.goal) AS goals FROM (SELECT DISTINCT g.fc1_form_id AS fd6_id, CASE REPLACE(REPLACE(REPLACE(g.goal, '[', ''), ']', ''), '\"', '') + 0 WHEN 1 THEN 'SDG 1' WHEN 2 THEN 'SDG 2' WHEN 3 THEN 'SDG 3' WHEN 4 THEN 'SDG 4' WHEN 5 THEN 'SDG 5' WHEN 6 THEN 'SDG 6' WHEN 7 THEN 'SDG 7' WHEN 8 THEN 'SDG 8' WHEN 9 THEN 'SDG 9' WHEN 10 THEN 'SDG 10' WHEN 11 THEN 'SDG 11' WHEN 12 THEN 'SDG 12' WHEN 13 THEN 'SDG 13' WHEN 14 THEN 'SDG 14' WHEN 15 THEN 'SDG 15' WHEN 16 THEN 'SDG 16' WHEN 17 THEN 'SDG 17' END AS goal FROM s_d_g_development_goals g WHERE g.type = 'fd6' AND REPLACE(REPLACE(REPLACE(g.goal, '[', ''), ']', ''), '\"', '') + 0 BETWEEN 1 AND 17) t WHERE t.goal IS NOT NULL GROUP BY t.fd6_id)"
+  # Project working areas (fd6_form_prokolpo_areas), approved projects only. *_name columns hold geography IDs as text.
+  # Rows repeat per project year ('১ম বছর', '২য় বছর' ...) with the same beneficiaries, and some uploads are exact
+  # duplicates: so one row per project x place, budget = sum of the distinct yearly allocations, beneficiaries = the
+  # largest yearly figure (the same people are not counted once per year). pb = per-project totals of the same.
+  pa: "(SELECT a.fd6_form_id AS fd6_form_id, CASE WHEN a.division_name NOT LIKE '%,%' THEN a.division_name END AS division_id, CASE WHEN a.district_name NOT LIKE '%,%' THEN a.district_name END AS district_id, CASE WHEN a.upozila_name NOT LIKE '%,%' THEN a.upozila_name END AS upazila_id, SUM(CAST(REPLACE(a.allocated_budget, ',', '') AS DECIMAL(18,2))) AS budget, MAX(CAST(REPLACE(a.number_of_beneficiaries, ',', '') AS DECIMAL(18,0))) AS beneficiaries, MAX(CAST(REPLACE(a.beneficiaries_male, ',', '') AS DECIMAL(18,0))) AS male, MAX(CAST(REPLACE(a.beneficiaries_female, ',', '') AS DECIMAL(18,0))) AS female, MAX(CAST(REPLACE(a.beneficiaries_children, ',', '') AS DECIMAL(18,0))) AS children, MAX(CAST(REPLACE(a.beneficiaries_others, ',', '') AS DECIMAL(18,0))) AS others, MAX(CAST(REPLACE(a.beneficiaries_special_needs, ',', '') AS DECIMAL(18,0))) AS disabled FROM (SELECT DISTINCT fd6_form_id, division_name, district_name, upozila_name, allocated_budget, number_of_beneficiaries, beneficiaries_male, beneficiaries_female, beneficiaries_children, beneficiaries_others, beneficiaries_special_needs, prokolpo_year FROM fd6_form_prokolpo_areas) a JOIN fd6_forms f ON f.id = a.fd6_form_id WHERE f.status = 'Accepted' GROUP BY a.fd6_form_id, a.division_name, a.district_name, a.upozila_name)"
+  # project geography = where the project works (any status): distinct project x division / district / upazila
+  # (a project in 3 districts counts in each of them), al / lv / lu = the project's districts / divisions / upazilas as one text (list columns)
+  av: "(SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN divisions g ON g.id = CASE WHEN a.division_name NOT LIKE '%,%' THEN a.division_name END)"
+  ad: "(SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN districts g ON g.id = CASE WHEN a.district_name NOT LIKE '%,%' THEN a.district_name END)"
+  au: "(SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN upazilas g ON g.id = CASE WHEN a.upozila_name NOT LIKE '%,%' THEN a.upozila_name END)"
+  al: "(SELECT x.fd6_id AS fd6_id, GROUP_CONCAT(DISTINCT x.name) AS names FROM (SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN districts g ON g.id = CASE WHEN a.district_name NOT LIKE '%,%' THEN a.district_name END) x GROUP BY x.fd6_id)"
+  lv: "(SELECT x.fd6_id AS fd6_id, GROUP_CONCAT(DISTINCT x.name) AS names FROM (SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN divisions g ON g.id = CASE WHEN a.division_name NOT LIKE '%,%' THEN a.division_name END) x GROUP BY x.fd6_id)"
+  lu: "(SELECT x.fd6_id AS fd6_id, GROUP_CONCAT(DISTINCT x.name) AS names FROM (SELECT DISTINCT a.fd6_form_id AS fd6_id, g.bn_name AS name FROM fd6_form_prokolpo_areas a JOIN upazilas g ON g.id = CASE WHEN a.upozila_name NOT LIKE '%,%' THEN a.upozila_name END) x GROUP BY x.fd6_id)"
+  pv: divisions
+  pd: districts
+  pu: upazilas
+  pb: "(SELECT q.fd6_form_id AS fd6_id, SUM(q.beneficiaries) AS beneficiaries, SUM(q.male) AS male, SUM(q.female) AS female, SUM(q.children) AS children, SUM(q.others) AS others, SUM(q.disabled) AS disabled FROM (SELECT a.fd6_form_id AS fd6_form_id, CASE WHEN a.division_name NOT LIKE '%,%' THEN a.division_name END AS division_id, CASE WHEN a.district_name NOT LIKE '%,%' THEN a.district_name END AS district_id, CASE WHEN a.upozila_name NOT LIKE '%,%' THEN a.upozila_name END AS upazila_id, SUM(CAST(REPLACE(a.allocated_budget, ',', '') AS DECIMAL(18,2))) AS budget, MAX(CAST(REPLACE(a.number_of_beneficiaries, ',', '') AS DECIMAL(18,0))) AS beneficiaries, MAX(CAST(REPLACE(a.beneficiaries_male, ',', '') AS DECIMAL(18,0))) AS male, MAX(CAST(REPLACE(a.beneficiaries_female, ',', '') AS DECIMAL(18,0))) AS female, MAX(CAST(REPLACE(a.beneficiaries_children, ',', '') AS DECIMAL(18,0))) AS children, MAX(CAST(REPLACE(a.beneficiaries_others, ',', '') AS DECIMAL(18,0))) AS others, MAX(CAST(REPLACE(a.beneficiaries_special_needs, ',', '') AS DECIMAL(18,0))) AS disabled FROM (SELECT DISTINCT fd6_form_id, division_name, district_name, upozila_name, allocated_budget, number_of_beneficiaries, beneficiaries_male, beneficiaries_female, beneficiaries_children, beneficiaries_others, beneficiaries_special_needs, prokolpo_year FROM fd6_form_prokolpo_areas) a JOIN fd6_forms f ON f.id = a.fd6_form_id WHERE f.status = 'Accepted' GROUP BY a.fd6_form_id, a.division_name, a.district_name, a.upozila_name) q GROUP BY q.fd6_form_id)"
+  # fd9_one_forms (FD-9(1) visa/stay) is NOT joined: it has no FK to fd9_forms and in the real DB
+  # 0 of its 28 rows match an expert by NGO + name. Stay dates come from fd9_forms itself.
+
+# Value maps: raw stored spelling -> canonical value, applied to a field with `value_map: <name>`.
+# Files live next to this one. Summary/insight templates can use `{field:<key>}` to reuse a mapped field.
+value_maps:
+  country: country_map.yaml
+  fd2_year: fd2_year_map.yaml
+
+# a -> b is many-to-one (or one-to-one when fan_reverse is false).
+# Traversing b -> a multiplies rows (list queries then use DISTINCT).
+edges:
+  - {a: n, b: dv, join_on: "dv.id = n.division_id"}
+  - {a: n, b: ds, join_on: "ds.id = n.district_id"}
+  - {a: n, b: uz, join_on: "uz.id = n.upozila_id"}
+  - {a: p, b: n, join_on: "n.id = p.fd_one_form_id"}
+  - {a: e, b: n, join_on: "n.id = e.fd_one_form_id"}
+  # dn has at most one row per project, so p -> dn is many-to-one (no fan-out, no DISTINCT)
+  - {a: p, b: dn, join_on: "dn.fd6Id = p.id"}
+  # FC-1 donation -> NGO (district = the NGO's registered district: fc1_forms.ngo_district is always empty),
+  # and -> its first-listed donor (at most one row per application)
+  - {a: fc, b: n,  join_on: "n.id = fc.fd_one_form_id"}
+  - {a: fc, b: fx, join_on: "fx.fc1_form_id = fc.id"}
+  # FD-2 -> NGO; FD-6 FD-2s also -> their project (approved budget) and their project's FD-2 total
+  - {a: fr, b: n,  join_on: "n.id = fr.ngo_id"}
+  - {a: fr, b: p,  join_on: "p.id = fr.parent_id AND fr.source = 'fd6'"}
+  - {a: fr, b: fb, join_on: "fb.fd6_id = fr.parent_id AND fr.source = 'fd6'"}
+  # sector expenditure -> NGO (district = the NGO's registered district)
+  - {a: sx, b: n,  join_on: "n.id = sx.ngo_id"}
+  # FD-6 project -> main sector, SDG list, area totals (one row each); sg -> project (one row per goal: fans out)
+  - {a: p,  b: ps, join_on: "ps.id = p.subject_id + 0"}
+  - {a: p,  b: sl, join_on: "sl.fd6_id = p.id"}
+  - {a: p,  b: pb, join_on: "pb.fd6_id = p.id"}
+  - {a: sg, b: p,  join_on: "p.id = sg.fd6_id"}
+  - {a: av, b: p,  join_on: "p.id = av.fd6_id"}
+  - {a: ad, b: p,  join_on: "p.id = ad.fd6_id"}
+  - {a: au, b: p,  join_on: "p.id = au.fd6_id"}
+  - {a: p,  b: al, join_on: "al.fd6_id = p.id"}
+  - {a: p,  b: lv, join_on: "lv.fd6_id = p.id"}
+  - {a: p,  b: lu, join_on: "lu.fd6_id = p.id"}
+  # project area -> project, and the area's own division / district / upazila
+  - {a: pa, b: p,  join_on: "p.id = pa.fd6_form_id"}
+  - {a: pa, b: pv, join_on: "pv.id = pa.division_id"}
+  - {a: pa, b: pd, join_on: "pd.id = pa.district_id"}
+  - {a: pa, b: pu, join_on: "pu.id = pa.upazila_id"}
+  # FD-8 renewal -> the NGO (one row each) and its renewal applications (at most one row per NGO)
+  - {a: rn, b: n,  join_on: "n.id = rn.id"}
+  - {a: rn, b: rl, join_on: "rl.ngo_id = rn.id"}
+  # FD-7 relief: area -> project -> NGO, and the area's own division / district / upazila
+  - {a: ra, b: r,  join_on: "r.id = ra.fd7_form_id"}
+  - {a: r,  b: n,  join_on: "n.id = r.fd_one_form_id"}
+  - {a: ra, b: rv, join_on: "rv.id = ra.division_id"}
+  - {a: ra, b: rd, join_on: "rd.id = ra.district_id"}
+  - {a: ra, b: ru, join_on: "ru.id = ra.upazila_id"}
+
+entities:
+  ngo:
+    label: এনজিও
+    label_en: NGO
+    plural_en: NGOs
+    unit: টি
+    unit_en: ""
+    alias: n
+    key: n.id
+    priority: 1          # when several entities are mentioned, highest priority becomes the subject
+    synonyms: [এনজিও, ngo, ngos, সংস্থা, প্রতিষ্ঠান, organization, organisation]
+    name_field: ngo.name
+    amount_field: ngo.budget   # an amount with no field word ("১০ লাখের বেশি ...") compares this
+    date_field: ngo.reg_date
+    expiry_field: ngo.expiry
+    # column order of the BA's FD-1 NGO list (+ registration expiry)
+    list_columns: [ngo.reg_no, ngo.name]   # always shown; other columns only when the question mentions them
+    default_columns: [ngo.reg_no, ngo.name, ngo.division, ngo.district, ngo.upazila, ngo.status, ngo.type, ngo.head_gender, ngo.founded, ngo.reg_date, ngo.expiry]
+    refs: {}             # other entity word -> field of this entity (e.g. "প্রকল্প অনুসারে")
+    # report.py narrative indexes this list: keep the order (0 total .. 7 unknown expiry, 8 cancelled).
+    # Status buckets mirror fields.ngo.status: cancelled > in process (Ongoing/Submitted) > no end date > active/expired.
+    summary:
+      - {label: মোট এনজিও, label_en: Total NGOs, expr: "COUNT(DISTINCT n.id)", overview: {label: মোট এনজিও, label_en: Total NGOs}}
+      - {label: সক্রিয়, label_en: Active, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.status) NOT IN ('cancelled', 'canceled', 'ongoing', 'submitted') AND n.reg_end_date >= {today} THEN n.id END)", overview: {label: সক্রিয় এনজিও, label_en: Active NGOs}}
+      - {label: মেয়াদোত্তীর্ণ, label_en: Expired, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.status) NOT IN ('cancelled', 'canceled', 'ongoing', 'submitted') AND n.reg_end_date < {today} THEN n.id END)", overview: {label: মেয়াদোত্তীর্ণ এনজিও, label_en: Expired NGOs}}
+      - {label: বিদেশি এনজিও, label_en: Foreign NGOs, expr: "COUNT(DISTINCT CASE WHEN n.ngo_type = 'Foreign' THEN n.id END)", overview: {label: বিদেশি এনজিও, label_en: Foreign NGOs}}
+      # n.gender is lowercase ('female'/'male') and NULL for most rows in the real DB.
+      - {label: নারী নেতৃত্বাধীন, label_en: Women-led, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.gender) = 'female' THEN n.id END)"}
+      # coverage of n.gender; report.py narrative uses it (index 5) to qualify the women-led count
+      - {label: লিঙ্গ উল্লেখিত, label_en: Head gender recorded, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.gender) IN ('female', 'male') THEN n.id END)"}
+      # real DB: status is Accepted / Ongoing / Submitted; Ongoing + Submitted are applications in process
+      - {label: প্রক্রিয়াধীন, label_en: In process, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.status) IN ('ongoing', 'submitted') THEN n.id END)"}
+      - {label: মেয়াদ অজানা, label_en: Expiry unknown, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.status) NOT IN ('cancelled', 'canceled', 'ongoing', 'submitted') AND n.reg_end_date IS NULL THEN n.id END)"}
+      # BA FD-1 tile "নিবন্ধন বাতিল"; no cancelled status exists in the real DB yet (0)
+      - {label: নিবন্ধন বাতিল, label_en: Registration cancelled, expr: "COUNT(DISTINCT CASE WHEN LOWER(n.status) IN ('cancelled', 'canceled') THEN n.id END)"}
+    insights:
+      - id: ngo_expiring
+        severity: warn
+        skip_if_field: [ngo.status, ngo.expiry]
+        where: ["n.reg_end_date >= {today}", "n.reg_end_date <= {add_days:90}", "n.status <> 'cancelled'"]
+        text: "<b>{n}টি</b> এনজিওর নিবন্ধনের মেয়াদ আগামী ৯০ দিনে শেষ হবে; নবায়ন আবেদন আসার কথা।"
+        text_en: "NGO registrations expiring in the next 90 days: <b>{n}</b>; renewal applications are due."
+        add: আগামী ৯০ দিনে মেয়াদ শেষ হবে
+      - id: ngo_expired
+        severity: crit
+        skip_if_field: [ngo.status, ngo.expiry]
+        where: ["n.reg_end_date < {today}", "n.status <> 'cancelled'"]
+        text: "<b>{n}টি</b> এনজিওর নিবন্ধনের মেয়াদ উত্তীর্ণ।"
+        text_en: "NGOs with an expired registration: <b>{n}</b>."
+        add: মেয়াদোত্তীর্ণ
+
+  project:
+    label: প্রকল্প
+    label_en: Project
+    plural_en: projects
+    unit: টি
+    unit_en: ""
+    alias: p
+    key: p.id
+    priority: 2
+    synonyms: [প্রকল্প, প্রোজেক্ট, প্রজেক্ট, project, projects, prokolpo, fd6, এফডি-৬]
+    name_field: project.name
+    amount_field: project.budget
+    date_field: project.approval
+    expiry_field: project.end
+    # BA FD-6 project table (area-level beneficiary split: see entities.parea)
+    default_columns: [project.name, ngo.name, project.districts, project.sector, project.sdgs, project.donor, project.start, project.end, project.beneficiaries, project.budget, project.status]
+    refs: {ngo: ngo.name}
+    summary:
+      - {label: মোট প্রকল্প, label_en: Total projects, expr: "COUNT(DISTINCT p.id)", overview: {label: মোট প্রকল্প, label_en: Total projects}}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT p.fd_one_form_id)"}
+      - {label: মোট বাজেট, label_en: Total budget, expr: "SUM({num:p.ngo_prokolpo_total_budget})", type: money, overview: {label: প্রকল্পের মোট বাজেট, label_en: Total project budget}}
+      - {label: উপকারভোগী, label_en: Beneficiaries, expr: "SUM({num:p.total_beneficiaries})", overview: {label: উপকারভোগী, label_en: Beneficiaries}}
+      # fd6 dates are text, mostly M/D/YYYY: always go through {date:}
+      - {label: চলমান, label_en: Ongoing, expr: "COUNT(DISTINCT CASE WHEN {date:p.ngo_prokolpo_end_date} >= {today} THEN p.id END)", overview: {label: চলমান প্রকল্প, label_en: Ongoing projects}}
+    insights:
+      - id: project_ending
+        severity: warn
+        skip_if_field: [project.end, project.status]
+        where: ["{date:p.ngo_prokolpo_end_date} >= {today}", "{date:p.ngo_prokolpo_end_date} <= {add_days:90}"]
+        text: "<b>{n}টি</b> প্রকল্প আগামী ৯০ দিনে শেষ হবে।"
+        text_en: "Projects ending in the next 90 days: <b>{n}</b>."
+        add: আগামী ৯০ দিনে মেয়াদ শেষ হবে
+      - id: project_cost_per_beneficiary
+        severity: info
+        select: "SUM({num:p.ngo_prokolpo_total_budget}) / NULLIF(SUM({num:p.total_beneficiaries}), 0)"
+        format: money
+        text: "উপকারভোগীপ্রতি গড় বাজেট {v}।"
+        text_en: "Average budget per beneficiary: {v}."
+
+  expert:
+    label: বিদেশী বিশেষজ্ঞ
+    label_en: Foreign expert
+    plural_en: foreign experts
+    unit: জন
+    unit_en: ""
+    alias: e
+    key: e.id
+    priority: 3
+    synonyms: [বিদেশী বিশেষজ্ঞ, বিদেশি বিশেষজ্ঞ, বিশেষজ্ঞ, বিদেশী, বিদেশি, বিদেশী কর্মী, বিদেশি কর্মী, বিদেশী নাগরিক,
+               foreign, foreign expert, foreign experts, expert, experts, foreigner, foreigners, expat, expats, fd9, এফডি-৯]
+    name_field: expert.name
+    date_field: expert.appointment
+    expiry_field: expert.stay_to
+    default_columns: [expert.name, expert.country, expert.passport, expert.passport_expiry, expert.age, expert.sex, expert.position, ngo.name, expert.project, expert.app_type, expert.appointment, expert.stay_to]
+    refs: {project: expert.project, ngo: ngo.name}
+    summary:
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT e.fd_one_form_id)"}
+      - {label: প্রকল্প, label_en: Projects, expr: "COUNT(DISTINCT e.fd9_name_of_proposed_project_name)"}
+      - {label: দেশ, label_en: Countries, expr: "COUNT(DISTINCT {field:expert.country})", overview: {label: বিশেষজ্ঞদের দেশ, label_en: Experts' countries}}   # mapped country, not raw spelling
+      # fd9_male_or_female mixes MALE/FEMALE, Male/Female and Bangla পুরুষ/নারী; keep in sync with expert.sex
+      - {label: পুরুষ, label_en: Male, expr: "COUNT(DISTINCT CASE WHEN UPPER(e.fd9_male_or_female) IN ('MALE', 'M', 'পুরুষ') THEN e.id END)"}
+      - {label: নারী, label_en: Female, expr: "COUNT(DISTINCT CASE WHEN UPPER(e.fd9_male_or_female) IN ('FEMALE', 'F', 'নারী', 'মহিলা') THEN e.id END)"}
+      - {label: মোট বিশেষজ্ঞ, label_en: Total experts, expr: "COUNT(DISTINCT e.id)", total: true, overview: {label: বিদেশী বিশেষজ্ঞ, label_en: Foreign experts}}
+    # stay = the period approved on the FD-9 form (fd9_extension_date_new .. fd9_extension_date)
+    insights:
+      - id: stay_expiring
+        severity: warn
+        skip_if_field: [expert.stay_to, expert.stay_status]
+        where: ["{date:e.fd9_extension_date} >= {today}", "{date:e.fd9_extension_date} <= {add_days:30}"]
+        text: "<b>{n} জনের</b> অনুমোদিত মেয়াদ আগামী ৩০ দিনের মধ্যে শেষ হবে।"
+        text_en: "Experts whose approved stay ends within the next 30 days: <b>{n}</b>."
+        add: আগামী ৩০ দিনে অবস্থানের মেয়াদ শেষ হবে
+      - id: overstay
+        severity: crit
+        skip_if_field: [expert.stay_to, expert.stay_status]
+        where: ["{date:e.fd9_extension_date} < {today}"]
+        text: "<b>{n} জনের</b> অনুমোদিত মেয়াদ শেষ হয়ে গেছে। নবায়ন বা প্রস্থান যাচাই দরকার।"
+        text_en: "Experts past their approved stay: <b>{n}</b>. Check for renewal or departure."
+        add: অবস্থানের মেয়াদোত্তীর্ণ
+      - id: no_stay_date
+        severity: info
+        skip_if_field: [expert.stay_to, expert.stay_status]
+        where: ["{date:e.fd9_extension_date} IS NULL"]
+        text: "{n} জনের অনুমোদিত মেয়াদের শেষ তারিখ নেই বা পড়া যায়নি।"
+        text_en: "Experts with no readable end date for their approved stay: {n}."
+      # passport alerts: only experts whose approved stay is still running (stay end >= today)
+      - id: passport_expired_in_stay
+        severity: crit
+        skip_if_field: [expert.passport_expiry, expert.passport_status, expert.stay_to, expert.stay_status]
+        where: ["{field:expert.passport_expiry} < {today}", "{date:e.fd9_extension_date} >= {today}"]
+        text: "<b>{n} জন</b> বিশেষজ্ঞের অনুমোদিত অবস্থান চলমান, কিন্তু পাসপোর্টের মেয়াদ শেষ। নতুন পাসপোর্টের তথ্য যাচাই দরকার।"
+        text_en: "Experts with a running approved stay but an expired passport: <b>{n}</b>. Check for a renewed passport."
+        add: পাসপোর্টের মেয়াদোত্তীর্ণ বৈধ অবস্থানের
+      - id: passport_expiring
+        severity: warn
+        skip_if_field: [expert.passport_expiry, expert.passport_status, expert.stay_to, expert.stay_status]
+        where: ["{field:expert.passport_expiry} >= {today}", "{field:expert.passport_expiry} <= {add_days:90}", "{date:e.fd9_extension_date} >= {today}"]
+        text: "<b>{n} জনের</b> পাসপোর্টের মেয়াদ আগামী ৯০ দিনে শেষ হবে (অনুমোদিত অবস্থান চলমান)।"
+        text_en: "Experts with a running approved stay whose passport expires in the next 90 days: <b>{n}</b>."
+        add: আগামী ৯০ দিনে পাসপোর্টের মেয়াদ শেষ হবে বৈধ অবস্থানের
+      - id: passport_before_stay_end
+        severity: info
+        skip_if_field: [expert.passport_expiry, expert.passport_status, expert.stay_to, expert.stay_status]
+        where: ["{field:expert.passport_expiry} >= {today}", "{field:expert.passport_expiry} < {date:e.fd9_extension_date}"]
+        text: "{n} জনের পাসপোর্টের মেয়াদ অনুমোদিত অবস্থানের মেয়াদের আগেই শেষ হবে।"
+        text_en: "Experts whose passport expires before their approved stay ends: {n}."
+
+  relief:
+    label: ত্রাণ প্রকল্প
+    label_en: Relief project
+    plural_en: relief projects
+    unit: টি
+    unit_en: ""
+    alias: ra
+    key: ra.fd7_form_id      # counts projects, not project x area rows
+    priority: 4
+    infer: false             # "জেলা", "বাজেট" alone keep meaning NGO / project; "ত্রাণ", "relief" select this
+    synonyms: [ত্রাণ, ত্রাণ প্রকল্প, জরুরি ত্রাণ, ত্রাণ সহায়তা, মানবিক সহায়তা প্রকল্প, এফডি-৭, fd7, relief, relief project, relief projects, emergency relief]
+    name_field: relief.name
+    amount_field: relief.budget
+    date_field: relief.approval
+    expiry_field: relief.end
+    default_columns: [relief.name, ngo.name, relief.district, relief.upazila, relief.budget, relief.beneficiaries, relief.start, relief.end]
+    refs: {ngo: ngo.name}
+    # report.py narrative indexes this list: keep the order (0 projects .. 5 ongoing)
+    summary:
+      - {label: মোট ত্রাণ প্রকল্প, label_en: Relief projects, expr: "COUNT(DISTINCT ra.fd7_form_id)", total: true, overview: {label: ত্রাণ প্রকল্প (এফডি-৭), label_en: Relief projects (FD-7)}}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT r.fd_one_form_id)"}
+      - {label: মোট ত্রাণ বরাদ্দ, label_en: Total relief allocation, expr: "SUM({num:ra.allocated_budget})", type: money, overview: {label: মোট ত্রাণ বরাদ্দ, label_en: Total relief allocation}}
+      - {label: উপকারভোগী (তথ্য অনুযায়ী), label_en: Beneficiaries (as reported), expr: "SUM({num:ra.beneficiaries})"}
+      - {label: জেলা, label_en: Districts, expr: "COUNT(DISTINCT rd.id)", overview: {label: ত্রাণের জেলা, label_en: Relief districts}}
+      - {label: চলমান, label_en: Ongoing, expr: "COUNT(DISTINCT CASE WHEN {date:r.ngo_prokolpo_end_date} >= {today} THEN ra.fd7_form_id END)"}
+    insights:
+      - id: relief_ending
+        severity: warn
+        skip_if_field: [relief.end, relief.status]
+        where: ["{date:r.ngo_prokolpo_end_date} >= {today}", "{date:r.ngo_prokolpo_end_date} <= {add_days:90}"]
+        text: "<b>{n}টি</b> ত্রাণ প্রকল্প আগামী ৯০ দিনে শেষ হবে।"
+        text_en: "Relief projects ending in the next 90 days: <b>{n}</b>."
+        add: আগামী ৯০ দিনে মেয়াদ শেষ হবে
+      - id: relief_no_area
+        severity: info
+        skip_if_field: [relief.district, relief.division, relief.upazila]
+        where: ["rd.id IS NULL"]
+        text: "{n}টি ত্রাণ প্রকল্পের অন্তত একটি এলাকায় জেলা উল্লেখ নেই বা একাধিক জেলা একসাথে লেখা।"
+        text_en: "Relief projects with at least one area whose district is missing or lists several districts: {n}."
+      - id: relief_zero_beneficiaries
+        severity: info
+        where: ["COALESCE({num:ra.beneficiaries}, 0) = 0"]
+        text: "{n}টি ত্রাণ প্রকল্পের কোনো এলাকায় উপকারভোগীর সংখ্যা ০ বা নেই; উপকারভোগীর মোট সংখ্যা তাই আংশিক।"
+        text_en: "Relief projects with an area reporting 0 or no beneficiaries: {n}; beneficiary totals are incomplete."
+
+  donation:
+    label: এককালীন অনুদান
+    label_en: FC-1 donation
+    plural_en: FC-1 donations
+    unit: টি
+    unit_en: ""
+    alias: fc
+    key: fc.id
+    priority: 5
+    infer: false             # "দাতা", "অর্থ", country names alone keep their old subjects; "অনুদান", "FC-1" select this
+    synonyms: [এককালীন অনুদান, এককালীন বৈদেশিক অনুদান, বৈদেশিক অনুদান, অনুদান, এফসি-১, fc1, fc-1, donation, donations, one-time donation, one-time donations, foreign donation, foreign donations]
+    name_field: donation.project
+    amount_field: donation.amount
+    date_field: donation.approval
+    expiry_field: donation.end
+    default_columns: [donation.project, ngo.name, ngo.district, donation.amount, donation.donor, donation.donor_country, donation.approval, donation.end]
+    refs: {ngo: ngo.name}
+    # report.py narrative indexes this list: keep the order (0 applications .. 5 ongoing)
+    summary:
+      - {label: মোট অনুদান আবেদন, label_en: FC-1 donations, expr: "COUNT(DISTINCT fc.id)", total: true, overview: {label: এককালীন অনুদান (এফসি-১), label_en: FC-1 donations}}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT fc.fd_one_form_id)"}
+      - {label: মোট অনুদান, label_en: Total donated, expr: "SUM({num:REPLACE(fc.total_amount, ',', '')})", type: money, overview: {label: মোট এককালীন অনুদান, label_en: Total FC-1 donations}}
+      - {label: উপকারভোগী (তথ্য অনুযায়ী), label_en: Beneficiaries (as reported), expr: "SUM({num:REPLACE(fc.total_number_of_beneficiaries, ',', '')})"}
+      - {label: দাতা দেশ, label_en: Donor countries, expr: "COUNT(DISTINCT {field:donation.donor_country})", overview: {label: অনুদানদাতা দেশ, label_en: Donor countries}}
+      - {label: চলমান, label_en: Ongoing, expr: "COUNT(DISTINCT CASE WHEN {date:fc.ngo_prokolpo_end_date} >= {today} THEN fc.id END)"}
+    insights:
+      - id: donation_ending
+        severity: warn
+        skip_if_field: [donation.end, donation.status]
+        where: ["{date:fc.ngo_prokolpo_end_date} >= {today}", "{date:fc.ngo_prokolpo_end_date} <= {add_days:90}"]
+        text: "<b>{n}টি</b> এককালীন অনুদানের প্রকল্প আগামী ৯০ দিনে শেষ হবে; চূড়ান্ত প্রতিবেদন আসার কথা।"
+        text_en: "FC-1 donation projects ending in the next 90 days: <b>{n}</b>; final reports are due."
+        add: আগামী ৯০ দিনে মেয়াদ শেষ হবে
+      - id: donation_no_donor
+        severity: info
+        skip_if_field: [donation.donor, donation.donor_country]
+        where: ["fx.fc1_form_id IS NULL"]
+        text: "{n}টি আবেদনে অনুদানদাতার বিবরণ নেই; দাতা ও দাতা দেশের হিসাব আংশিক।"
+        text_en: "Applications with no donor details recorded: {n}; donor and donor-country figures are partial."
+
+  fd2:
+    label: এফডি-২ অর্থছাড়
+    label_en: FD-2 fund release
+    plural_en: FD-2 fund releases
+    unit: টি
+    unit_en: ""
+    alias: fr
+    key: fr.id
+    priority: 6
+    infer: false             # "অর্থ", "পরিমাণ", "উৎস" alone keep their old subjects; "এফডি-২", "অর্থছাড়" select this
+    synonyms: [এফডি-২, fd2, fd-2, অর্থছাড়, অর্থ ছাড়, অর্থছাড়ের আবেদন, বার্ষিক প্রতিবেদন, এফডি-২ বার্ষিক প্রতিবেদন, fund release, fund releases, annual report, fd2 annual report]
+    name_field: fd2.project
+    amount_field: fd2.amount
+    date_field: fd2.release
+    expiry_field: fd2.release
+    default_columns: [fd2.project, ngo.name, fd2.source, fd2.project_year, fd2.amount, fd2.release]
+    refs: {ngo: ngo.name}
+    # report.py narrative indexes this list: keep the order (0 requests .. 4 with release date)
+    summary:
+      - {label: মোট এফডি-২, label_en: FD-2 requests, expr: "COUNT(DISTINCT fr.id)", total: true, overview: {label: এফডি-২ অর্থছাড়ের আবেদন, label_en: FD-2 release requests}}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT fr.ngo_id)"}
+      - {label: মোট অর্থছাড় (প্রস্তাবিত), label_en: Total release requested, expr: "SUM({num:REPLACE(fr.amount, ',', '')})", type: money, overview: {label: মোট প্রস্তাবিত অর্থছাড়, label_en: Total release requested}}
+      - {label: প্রকল্প/কার্যক্রম, label_en: Projects / activities, expr: "COUNT(DISTINCT fr.parent_key)"}
+      - {label: অর্থছাড়ের তারিখসহ, label_en: With release date, expr: "COUNT(DISTINCT CASE WHEN {date:fr.release_txt} IS NOT NULL THEN fr.id END)"}
+    insights:
+      - id: fd2_over_budget
+        severity: warn
+        skip_if_field: [fd2.source]
+        # projects with an empty budget (49 in the real DB) cannot be "over budget": CAST('') is 0
+        select: "COUNT(DISTINCT CASE WHEN {num:p.ngo_prokolpo_total_budget} > 0 AND fb.released > 1.05 * {num:p.ngo_prokolpo_total_budget} THEN fr.parent_key END)"
+        text: "<b>{v}টি</b> এফডি-৬ প্রকল্পের এফডি-২ অর্থছাড়ের মোট পরিমাণ অনুমোদিত বাজেটের চেয়ে বেশি (৫%-এর বেশি); একাধিকবার জমা বা ভুল এন্ট্রি যাচাই দরকার।"
+        text_en: "FD-6 projects whose FD-2 release requests add up to more than the approved budget (+5%): <b>{v}</b>. Check for repeated submissions or entry errors."
+      - id: fd2_no_release_date
+        severity: info
+        skip_if_field: [fd2.release]
+        where: ["{date:fr.release_txt} IS NULL"]
+        text: "{n}টি এফডি-২-তে অর্থছাড়ের তারিখ নেই; বছরভিত্তিক হিসাব আংশিক।"
+        text_en: "FD-2 requests without a release date: {n}; figures by year are partial."
+
+  spend:
+    label: খাতভিত্তিক ব্যয়
+    label_en: Sector expenditure
+    plural_en: sector expenditure items
+    unit: টি
+    unit_en: ""
+    alias: sx
+    key: sx.id
+    priority: 7
+    infer: false             # "ব্যয়", "বাজেট", "উৎস" alone keep their old subjects; "খাত" / a sector name selects this
+    synonyms: [sector expenditure, sectoral expenditure, খাতের ব্যয়, খাতসমূহের ব্যয়]
+    name_field: spend.name
+    amount_field: spend.amount
+    date_field: spend.approval
+    expiry_field: spend.approval
+    default_measure: spend.amount   # grouped without a measure word: sum the money, not count rows
+    default_columns: [spend.name, ngo.name, spend.source, spend.sector, spend.amount, spend.approval]
+    refs: {ngo: ngo.name}
+    # report.py narrative indexes this list: keep the order (0 items .. 5 not recorded)
+    summary:
+      - {label: প্রকল্প/কার্যক্রম, label_en: Projects / activities, expr: "COUNT(DISTINCT sx.id)", total: true}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT sx.ngo_id)"}
+      - {label: মোট ব্যয় (অনুমোদিত বাজেট), label_en: Total expenditure (approved budget), expr: "SUM({num:REPLACE(sx.amount, ',', '')})", type: money}
+      - {label: খাত, label_en: Sectors, expr: "COUNT(DISTINCT CASE WHEN sx.sector <> 'Multiple sectors' THEN sx.sector END)", overview: {label: কার্যক্রমের খাত, label_en: Sectors with activity}}
+      - {label: একাধিক খাত, label_en: Multiple sectors, expr: "COUNT(DISTINCT CASE WHEN sx.sector = 'Multiple sectors' THEN sx.id END)"}
+      - {label: খাত উল্লেখ নেই, label_en: Sector not recorded, expr: "COUNT(DISTINCT CASE WHEN sx.sector IS NULL THEN sx.id END)"}
+    insights:
+      - id: spend_multi_sector
+        severity: info
+        skip_if_field: [spend.sector]
+        where: ["sx.sector = 'Multiple sectors'"]
+        text: "{n}টি প্রকল্প/কার্যক্রমে একসাথে একাধিক খাত বাছাই করা; এগুলোর অর্থ \"একাধিক খাত\" হিসেবে একবারই দেখানো হয়েছে (খাতে ভাগ করা হয়নি)।"
+        text_en: "Projects / activities that list several sectors at once: {n}; their money is shown once under \"Multiple sectors\" (not split)."
+      - id: spend_no_sector
+        severity: info
+        skip_if_field: [spend.sector]
+        where: ["sx.sector IS NULL"]
+        text: "{n}টি প্রকল্প/কার্যক্রমে খাত উল্লেখ নেই।"
+        text_en: "Projects / activities with no sector recorded: {n}."
+
+  parea:
+    label: প্রকল্প এলাকা
+    label_en: Project area
+    plural_en: project areas
+    unit: টি
+    unit_en: ""
+    alias: pa
+    key: pa.fd6_form_id      # counts projects, not project x place rows
+    priority: 9
+    infer: false             # "জেলা", "উপকারভোগী", "বাজেট" alone keep meaning NGO / project; area words select this
+    synonyms: [প্রকল্প এলাকা, প্রকল্পের এলাকা, প্রকল্প এলাকাভিত্তিক, প্রকল্পের কর্ম এলাকা, এলাকাভিত্তিক প্রকল্প, project area, project areas, project location, project locations]
+    name_field: project.name
+    amount_field: parea.budget
+    date_field: project.approval
+    expiry_field: project.end
+    default_columns: [project.name, ngo.name, parea.division, parea.district, parea.upazila, parea.budget, parea.beneficiaries, parea.male, parea.female, parea.children, parea.others, parea.disabled]
+    refs: {ngo: ngo.name, project: project.name}
+    # report.py narrative indexes this list: keep the order (0 projects .. 6 with a beneficiary split)
+    summary:
+      - {label: প্রকল্প, label_en: Projects, expr: "COUNT(DISTINCT pa.fd6_form_id)", total: true}
+      - {label: এনজিও, label_en: NGOs, expr: "COUNT(DISTINCT p.fd_one_form_id)"}
+      - {label: এলাকায় মোট বরাদ্দ, label_en: Total area allocation, expr: "SUM(pa.budget)", type: money}
+      - {label: উপকারভোগী (তথ্য অনুযায়ী), label_en: Beneficiaries (as reported), expr: "SUM(pa.beneficiaries)"}
+      - {label: জেলা, label_en: Districts, expr: "COUNT(DISTINCT pd.id)"}
+      - {label: উপজেলা, label_en: Upazilas, expr: "COUNT(DISTINCT pu.id)"}
+      - {label: নারী/পুরুষ/শিশু বিভাজন আছে, label_en: With a men / women / children split, expr: "COUNT(DISTINCT CASE WHEN COALESCE(pa.male, 0) + COALESCE(pa.female, 0) + COALESCE(pa.children, 0) > 0 THEN pa.fd6_form_id END)"}
+    insights:
+      - id: parea_no_district
+        severity: info
+        skip_if_field: [parea.district, parea.division, parea.upazila]
+        where: ["pd.id IS NULL"]
+        text: "{n}টি প্রকল্পের অন্তত একটি এলাকায় জেলা উল্লেখ নেই বা একাধিক জেলা একসাথে লেখা।"
+        text_en: "Projects with at least one area whose district is missing or lists several districts: {n}."
+
+  renewal:
+    label: নিবন্ধন নবায়ন
+    label_en: Registration renewal
+    plural_en: NGOs
+    unit: টি
+    unit_en: ""
+    alias: rn
+    key: rn.id
+    priority: 8
+    infer: false             # "মেয়াদ", "expired" alone keep meaning NGO / expert; renewal words select this
+    list_order: asc          # expired and soonest expiry first, like the BA dashboard
+    synonyms: [নবায়ন তথ্য, নবায়নের তথ্য, নিবন্ধন নবায়ন, নিবন্ধন নবায়নের তথ্য, এনজিও নবায়ন, এনজিওর নবায়ন, নবায়ন রিপোর্ট, নবায়ন ড্যাশবোর্ড, নবায়ন প্রয়োজন, নবায়নযোগ্য, নবায়ন রেকর্ড, এফডি-৮, fd8, fd-8, renewal, renewals, registration renewal, renewal dashboard, renewal due]
+    name_field: ngo.name
+    date_field: renewal.expiry
+    expiry_field: renewal.expiry
+    # column order of the BA's FD-8 renewal records table
+    list_columns: [ngo.name, ngo.reg_no]
+    default_columns: [ngo.name, ngo.type, ngo.reg_no, ngo.reg_date, renewal.last_app, ngo.division, ngo.district, renewal.term, renewal.expiry, renewal.status, renewal.days]
+    refs: {ngo: ngo.name}
+    # report.py narrative indexes this list: keep the order (0 expired .. 5 expired without application)
+    summary:
+      - {label: মেয়াদোত্তীর্ণ, label_en: Expired, expr: "COUNT(DISTINCT CASE WHEN rn.reg_end_date < {today} THEN rn.id END)"}
+      - {label: আসন্ন মেয়াদ শেষ (৯০ দিন), label_en: Expiring soon (90 days), expr: "COUNT(DISTINCT CASE WHEN rn.reg_end_date >= {today} AND rn.reg_end_date <= {add_days:90} THEN rn.id END)"}
+      - {label: জরুরি (৩০ দিন), label_en: Urgent (30 days), expr: "COUNT(DISTINCT CASE WHEN rn.reg_end_date >= {today} AND rn.reg_end_date <= {add_days:30} THEN rn.id END)"}
+      - {label: মোট রেকর্ড, label_en: Total records, expr: "COUNT(DISTINCT rn.id)", total: true}
+      - {label: নবায়ন আবেদন আছে, label_en: With a renewal application, expr: "COUNT(DISTINCT rl.ngo_id)"}
+      - {label: "মেয়াদোত্তীর্ণ, আবেদন নেই", label_en: "Expired, no application", expr: "COUNT(DISTINCT CASE WHEN rn.reg_end_date < {today} AND rl.ngo_id IS NULL THEN rn.id END)"}
+    insights:
+      - id: renewal_urgent
+        severity: crit
+        skip_if_field: [renewal.status, renewal.expiry]
+        where: ["rn.reg_end_date >= {today}", "rn.reg_end_date <= {add_days:30}"]
+        text: "<b>{n}টি</b> এনজিওর নিবন্ধনের মেয়াদ আগামী ৩০ দিনে শেষ হবে (জরুরি)।"
+        text_en: "NGO registrations expiring in the next 30 days (urgent): <b>{n}</b>."
+        add: আগামী ৩০ দিনে মেয়াদ শেষ হবে
+      - id: renewal_expired_no_app
+        severity: warn
+        skip_if_field: [renewal.status]
+        where: ["rn.reg_end_date < {today}", "rl.ngo_id IS NULL"]
+        text: "মেয়াদোত্তীর্ণ <b>{n}টি</b> এনজিওর কোনো নবায়ন আবেদন সিস্টেমে নেই; নবায়ন সিস্টেমের বাইরে হয়ে থাকলে নিবন্ধনের মেয়াদ হালনাগাদ করা দরকার।"
+        text_en: "Expired NGOs with no renewal application in the system: <b>{n}</b>; if they were renewed outside the system, their registration end date needs updating."
+
+# type: text | date | num | money | grain
+fields:
+  # Bangla name is empty for ~99% of real rows; fall back to the English name. Keep in sync with the gazetteer.
+  ngo.name:        {entity: ngo, label: এনজিওর নাম, label_en: NGO name, expr: "COALESCE(NULLIF(TRIM(n.organization_name_ban), ''), n.organization_name)", type: text, synonyms: [নাম, name, এনজিওর নাম]}
+  # final_registration_number (bigint) is the certificate number the Laravel FD-1 report shows; fall back to the admin-given one
+  ngo.reg_no:      {entity: ngo, label: নিবন্ধন নং, label_en: Reg. no., expr: "COALESCE(n.final_registration_number, NULLIF(TRIM(n.registration_number_given_by_admin), ''))", type: text, synonyms: [নিবন্ধন নম্বর, নিবন্ধন নং, রেজিস্ট্রেশন নম্বর, reg no, registration number]}
+  ngo.type:
+    entity: ngo
+    label: ধরন
+    label_en: Type
+    expr: n.ngo_type
+    type: text
+    synonyms: [ধরন, ধরণ, type]
+    values:
+      Local:   [দেশি, দেশী, দেশীয়, স্থানীয়, local, deshi]
+      Foreign: [বিদেশি এনজিও, বিদেশী এনজিও, বিদেশি সংস্থা, বিদেশী সংস্থা, আন্তর্জাতিক, international, foreign ngo, ingo]
+    value_labels: {Local: দেশি, Foreign: বিদেশি}
+    value_labels_en: {Local: Local, Foreign: Foreign}
+  ngo.division:    {entity: ngo, label: বিভাগ, label_en: Division, expr: dv.bn_name, type: text, synonyms: [বিভাগ, division, এনজিওর বিভাগ, ngo division]}
+  ngo.district:    {entity: ngo, label: জেলা, label_en: District, expr: ds.bn_name, type: text, synonyms: [জেলা, district, zila, এনজিওর জেলা, ngo district]}
+  ngo.upazila:     {entity: ngo, label: উপজেলা, label_en: Upazila, expr: uz.bn_name, type: text, synonyms: [উপজেলা, upazila, upozila, এনজিওর উপজেলা, ngo upazila]}
+  # free text in the real DB (Bangladesh / বাংলাদেশ / Bangladsh ...): normalised by the country value map
+  ngo.origin:      {entity: ngo, label: উৎস দেশ, label_en: Country of origin, expr: n.country_of_origin, value_map: country, type: text, synonyms: [উৎস দেশ, origin], display: country}
+  ngo.head_gender:
+    entity: ngo
+    label: প্রধানের লিঙ্গ
+    label_en: Head's gender
+    # ASSUMPTION: gender of the NGO head => "নারী নেতৃত্বাধীন". Stored lowercase; normalised so the
+    # comparison does not depend on the column collation.
+    expr: "CASE WHEN LOWER(n.gender) = 'female' THEN 'Female' WHEN LOWER(n.gender) = 'male' THEN 'Male' END"
+    type: text
+    synonyms: [প্রধানের লিঙ্গ]
+    values:
+      Female: [নারী নেতৃত্বাধীন, নারী প্রধান, মহিলা নেতৃত্বাধীন, নারী পরিচালিত, women led, women-led, female led]
+      Male:   [পুরুষ নেতৃত্বাধীন]
+    value_labels: {Female: নারী, Male: পুরুষ}
+    value_labels_en: {Female: Female, Male: Male}
+  ngo.status:
+    entity: ngo
+    label: নিবন্ধন অবস্থা
+    label_en: Registration status
+    # Real n.status values: Accepted / Ongoing / Submitted (no 'cancelled' seen yet; kept for when it appears).
+    # Ongoing + Submitted = application in process (no reg dates). Accepted without reg_end_date = মেয়াদ অজানা.
+    # Keep in sync with entities.ngo.summary.
+    expr: "CASE WHEN LOWER(n.status) IN ('cancelled', 'canceled') THEN 'বাতিল' WHEN LOWER(n.status) IN ('ongoing', 'submitted') THEN 'প্রক্রিয়াধীন' WHEN n.reg_end_date IS NULL THEN 'মেয়াদ অজানা' WHEN n.reg_end_date >= {today} THEN 'সক্রিয়' ELSE 'মেয়াদোত্তীর্ণ' END"
+    type: text
+    synonyms: [অবস্থা, নিবন্ধন অবস্থা, status, registration status, reg status, নিবন্ধনের অবস্থা]
+    values:
+      সক্রিয়:       [সক্রিয়, active, চালু, বৈধ]
+      মেয়াদোত্তীর্ণ: [মেয়াদোত্তীর্ণ, মেয়াদ উত্তীর্ণ, expired, মেয়াদহীন]
+      বাতিল:        [বাতিল, বাতিলকৃত, নিবন্ধন বাতিল, cancelled, canceled]
+      প্রক্রিয়াধীন:   [প্রক্রিয়াধীন, আবেদনাধীন, বিবেচনাধীন, pending, in process, under process]
+      মেয়াদ অজানা:   [মেয়াদ অজানা, মেয়াদ নেই, মেয়াদের তথ্য নেই, unknown expiry]
+    value_labels_en: {সক্রিয়: Active, মেয়াদোত্তীর্ণ: Expired, বাতিল: Cancelled, প্রক্রিয়াধীন: In process, মেয়াদ অজানা: Expiry unknown}
+  ngo.reg_date:    {entity: ngo, label: নিবন্ধনের তারিখ, label_en: Registration date, expr: n.reg_start_date, type: date, synonyms: [নিবন্ধিত, নিবন্ধন, নিবন্ধনের তারিখ, রেজিস্ট্রেশন, registered, registration]}
+  ngo.expiry:      {entity: ngo, label: নিবন্ধনের মেয়াদ, label_en: Registration expiry, expr: n.reg_end_date, type: date, synonyms: [মেয়াদ, নিবন্ধনের মেয়াদ, expiry]}
+  # BA FD-1 "প্রতিষ্ঠাকাল": primary_organization_date (varchar), empty for ~99% of real rows
+  ngo.founded:     {entity: ngo, label: প্রতিষ্ঠাকাল, label_en: Founded, expr: "{date:n.primary_organization_date}", type: date, synonyms: [প্রতিষ্ঠাকাল, প্রতিষ্ঠার তারিখ, প্রতিষ্ঠা, founded, founding date, establishment date]}
+  ngo.budget:      {entity: ngo, label: বার্ষিক বাজেট, label_en: Annual budget, expr: "{num:n.annual_budget}", type: money, synonyms: [বার্ষিক বাজেট, annual budget]}
+
+  project.name:    {entity: project, label: প্রকল্পের নাম, label_en: Project name, expr: p.ngo_prokolpo_name, type: text, synonyms: [নাম, প্রকল্পের নাম, name]}
+  # p.donor_organization_name is always NULL in the real DB. Donors are in donor_organization_information
+  # (one row per project x donor x budget year) -> donors.name. Joining all rows would multiply budgets, so:
+  #   display / grouping = first-listed donor (derived table dn, one row per project)
+  #   filtering          = the project has ANY donor with that name (filter_expr)
+  # Full table names (no 1-2 letter aliases) inside filter_expr keep the join planner from treating them as aliases.
+  project.donor:
+    entity: project
+    label: দাতা সংস্থা
+    label_en: Donor
+    expr: dn.name
+    filter_expr: "EXISTS (SELECT 1 FROM donor_organization_information JOIN donors ON donors.id = donor_organization_information.donor_id WHERE donor_organization_information.fd6Id = p.id AND donors.name $cond)"
+    type: text
+    synonyms: [দাতা, দাতা সংস্থা, donor, donors, funder]
+  project.budget:  {entity: project, label: বাজেট, label_en: Budget, expr: "{num:p.ngo_prokolpo_total_budget}", type: money, synonyms: [বাজেট, বরাদ্দ, ব্যয়, খরচ, অর্থ, budget, cost, fund]}
+  project.beneficiaries: {entity: project, label: উপকারভোগী, label_en: Beneficiaries, expr: "{num:p.total_beneficiaries}", type: num, synonyms: [উপকারভোগী, সুবিধাভোগী, beneficiary, beneficiaries]}
+  # fd6 dates are text: mostly M/D/YYYY, some D/M/YYYY and ISO, some junk -> {date:} (ambiguous 1/7/2024 = Jan 7)
+  project.approval: {entity: project, label: অনুমোদনের তারিখ, label_en: Approval date, expr: "{date:p.ngo_prokolpo_approval_date}", type: date, synonyms: [অনুমোদন, অনুমোদিত, অনুমোদনের তারিখ, approved, approval]}
+  project.start:   {entity: project, label: শুরু, label_en: Start, expr: "{date:p.ngo_prokolpo_start_date}", type: date, synonyms: [শুরু, শুরুর তারিখ, start]}
+  project.end:     {entity: project, label: শেষ, label_en: End, expr: "{date:p.ngo_prokolpo_end_date}", type: date, synonyms: [সমাপ্তি, সমাপ্তির তারিখ, মেয়াদ, end date]}
+  project.status:
+    entity: project
+    label: অবস্থা
+    label_en: Status
+    expr: "CASE WHEN {date:p.ngo_prokolpo_end_date} IS NULL THEN 'তারিখ অজানা' WHEN {date:p.ngo_prokolpo_end_date} >= {today} THEN 'চলমান' ELSE 'সমাপ্ত' END"
+    type: text
+    synonyms: [অবস্থা, status]
+    values:
+      চলমান: [চলমান, চালু, সক্রিয়, running, ongoing, active]
+      সমাপ্ত: [সমাপ্ত, শেষ হওয়া, completed, closed]
+      তারিখ অজানা: [তারিখ অজানা]
+    value_labels_en: {চলমান: Ongoing, সমাপ্ত: Completed, তারিখ অজানা: Date unknown}
+
+  expert.name:     {entity: expert, label: বিশেষজ্ঞের নাম, label_en: Expert name, expr: e.fd9_foreigner_name, type: text, synonyms: [নাম, name]}
+  # free text in the real DB (American / USA / আমেরিকান / Deutsch ...): normalised by the country value map
+  expert.country:  {entity: expert, label: দেশ, label_en: Country, expr: e.fd9_nationality_or_citizenship, value_map: country, type: text, synonyms: [দেশ, জাতীয়তা, নাগরিকত্ব, country, nationality, countries], display: country}
+  expert.passport: {entity: expert, label: পাসপোর্ট নং, label_en: Passport no., expr: e.fd9_passport_number, type: text, synonyms: [পাসপোর্ট, পাসপোর্ট নম্বর, passport], expires_as: expert.passport_expiry}
+  # Passport expiry (fd9_forms, varchar). Real DB: ISO for ~75%; '', 'NF' and a Bangla text date otherwise;
+  # 15 rows have an expiry on or before the issue date (one says 1935, 14 equal the issue date): data-entry errors,
+  # treated as unknown. Keep in sync with tests/test_live_db.py (passport oracle) and app/db/demo_seed.py.
+  expert.passport_expiry:
+    entity: expert
+    label: পাসপোর্টের মেয়াদ
+    label_en: Passport expiry
+    expr: "CASE WHEN {date:e.fd9_passport_issue_date} IS NOT NULL AND {date:e.fd9_passport_expiration_date} <= {date:e.fd9_passport_issue_date} THEN NULL ELSE {date:e.fd9_passport_expiration_date} END"
+    type: date
+    synonyms: [পাসপোর্টের মেয়াদ, পাসপোর্টের মেয়াদকাল, পাসপোর্টের মেয়াদোত্তীর্ণের তারিখ, passport expiry, passport expiry date, passport expiration, passport validity date]
+  expert.passport_status:
+    entity: expert
+    label: পাসপোর্টের অবস্থা
+    label_en: Passport status
+    expr: "CASE WHEN {field:expert.passport_expiry} IS NULL THEN 'অজানা' WHEN {field:expert.passport_expiry} < {today} THEN 'মেয়াদোত্তীর্ণ' ELSE 'বৈধ' END"
+    type: text
+    synonyms: [পাসপোর্টের অবস্থা, পাসপোর্টের বৈধতা, passport status]
+    values:
+      মেয়াদোত্তীর্ণ: [পাসপোর্টের মেয়াদোত্তীর্ণ, মেয়াদোত্তীর্ণ পাসপোর্ট, পাসপোর্টের মেয়াদ শেষ, expired passport, passport expired, expired passports]
+      বৈধ: [বৈধ পাসপোর্ট, পাসপোর্ট বৈধ, valid passport]
+      অজানা: [পাসপোর্টের মেয়াদ অজানা, passport expiry unknown]
+    value_labels_en: {মেয়াদোত্তীর্ণ: Expired, বৈধ: Valid, অজানা: Unknown}
+  expert.age:      {entity: expert, label: বয়স, label_en: Age, expr: "{age:e.fd9_dob}", type: num, synonyms: [বয়স, বয়সী, age, aged]}
+  expert.sex:
+    entity: expert
+    label: লিঙ্গ
+    label_en: Sex
+    # stored values are mixed (MALE/FEMALE, Male/Female, পুরুষ/নারী, ''); normalised to Male/Female
+    expr: "CASE WHEN UPPER(e.fd9_male_or_female) IN ('MALE', 'M', 'পুরুষ') THEN 'Male' WHEN UPPER(e.fd9_male_or_female) IN ('FEMALE', 'F', 'নারী', 'মহিলা') THEN 'Female' END"
+    type: text
+    synonyms: [লিঙ্গ, sex, gender]
+    values:
+      Male:   [পুরুষ, male, men, man]
+      Female: [নারী, মহিলা, female, women, woman]
+    value_labels: {Male: পুরুষ, Female: নারী}
+    value_labels_en: {Male: Male, Female: Female}
+  # fd9_offered_post_name is mostly NULL/junk in the real DB; fd9_offered_post holds the designations
+  expert.position: {entity: expert, label: পদবি, label_en: Position, expr: e.fd9_offered_post, type: text, synonyms: [পদ, পদবি, পদবী, position, designation, post, role]}
+  # ASSUMPTION: free-text project name, not an FK to fd6_forms (empty for ~97% of real rows)
+  expert.project:  {entity: expert, label: প্রকল্প, label_en: Project, expr: e.fd9_name_of_proposed_project_name, type: text, synonyms: []}
+  # fd9_date_of_appointment is NOT a date: it holds the application type (NEW / EXTENTION / REPLACE / ...)
+  expert.app_type:
+    entity: expert
+    label: আবেদনের ধরন
+    label_en: Application type
+    expr: "CASE WHEN UPPER(TRIM(e.fd9_date_of_appointment)) IN ('NEW', 'নতুন') THEN 'নতুন' WHEN UPPER(TRIM(e.fd9_date_of_appointment)) IN ('EXTENTION', 'EXTENSION', 'নবায়ন') THEN 'নবায়ন' WHEN UPPER(TRIM(e.fd9_date_of_appointment)) IN ('REPLACE', 'REPLACEMENT', 'প্রতিস্থাপিত', 'প্রতিস্থাপন') THEN 'প্রতিস্থাপন' WHEN UPPER(TRIM(e.fd9_date_of_appointment)) = 'ONGOING' THEN 'চলমান' END"
+    type: text
+    synonyms: [আবেদনের ধরন, আবেদনের ধরণ, application type, app type, type of application]
+    values:
+      নতুন: [নতুন নিয়োগ, new appointment]
+      নবায়ন: [নবায়ন, মেয়াদ বৃদ্ধি, extension, extention]
+      প্রতিস্থাপন: [প্রতিস্থাপন, প্রতিস্থাপিত, replacement]
+    value_labels_en: {নতুন: New, নবায়ন: Extension, প্রতিস্থাপন: Replacement, চলমান: Ongoing}
+  # Approved period on the FD-9 form: fd9_extension_date_new = start, fd9_extension_date = end
+  # (start < end in 295 of 299 real rows with both). The start doubles as the "appointment" date.
+  expert.appointment: {entity: expert, label: "মেয়াদ: শুরু", label_en: Stay start, expr: "{date:e.fd9_extension_date_new}", type: date, synonyms: [নিয়োগ, নিয়োগপ্রাপ্ত, নিয়োগকৃত, নিয়োগের তারিখ, appointed, appointment, hired, অবস্থানের শুরু]}
+  expert.stay_to:  {entity: expert, label: "মেয়াদ: শেষ", label_en: Stay end, expr: "{date:e.fd9_extension_date}", type: date, synonyms: [অবস্থানের মেয়াদ, ভিসার মেয়াদ, ওয়ার্ক পারমিট, মেয়াদ, validity, visa expiry, work permit, stay, stay end, stay expiry]}
+  expert.stay_status:
+    entity: expert
+    label: অবস্থানের বৈধতা
+    label_en: Stay validity
+    expr: "CASE WHEN {date:e.fd9_extension_date} IS NULL THEN 'অজানা' WHEN {date:e.fd9_extension_date} < {today} THEN 'মেয়াদোত্তীর্ণ' ELSE 'বৈধ' END"
+    type: text
+    synonyms: [বৈধতা, অবস্থানের বৈধতা, stay validity, stay status]
+    values:
+      মেয়াদোত্তীর্ণ: [মেয়াদোত্তীর্ণ, মেয়াদ উত্তীর্ণ, অবস্থানের মেয়াদোত্তীর্ণ, মেয়াদোত্তীর্ণ অবস্থান, ভিসার মেয়াদোত্তীর্ণ, overstay, overstayed, expired]
+      বৈধ: [বৈধ, সক্রিয়, valid, বৈধ অবস্থান, অবস্থান বৈধ, চলমান অবস্থান, অবস্থান চলমান, valid stay, stay valid, running stay]
+    value_labels_en: {মেয়াদোত্তীর্ণ: Expired, বৈধ: Valid, অজানা: Unknown}
+
+  # Sector-wise expenditure (subject `spend`). NGO district etc. via ngo.* (sx -> n).
+  spend.name:   {entity: spend, label: প্রকল্প/কার্যক্রমের নাম, label_en: Project / activity, expr: sx.name, type: text, synonyms: [প্রকল্পের নাম, কার্যক্রমের নাম, project name]}
+  # stored = the English name from project_subjects (double spaces removed); Bangla labels here, since
+  # project_subjects.name_bn is empty or English for 23 of 37 rows. tests/test_live_db.py fails on a new sector name.
+  spend.sector:
+    entity: spend
+    label: খাত
+    label_en: Sector
+    expr: sx.sector
+    type: text
+    synonyms: [খাত, খাতসমূহ, সেক্টর, sector, sectors]
+    values: &sector_values
+      "Health": ["স্বাস্থ্য", "স্বাস্থ্যসেবা", "health", "healthcare"]
+      "Education and Human Resource Development": ["শিক্ষা", "শিক্ষা ও মানবসম্পদ উন্নয়ন", "মানবসম্পদ উন্নয়ন", "education", "human resource development"]
+      "Agriculture": ["কৃষি", "agriculture"]
+      "Local Government": ["স্থানীয় সরকার", "local government"]
+      "Social Protection": ["সামাজিক সুরক্ষা", "social protection"]
+      "Innovation Science and Information Technology": ["উদ্ভাবন", "বিজ্ঞান ও তথ্যপ্রযুক্তি", "তথ্যপ্রযুক্তি", "innovation", "information technology"]
+      "Women Empowerment": ["নারী ক্ষমতায়ন", "women empowerment"]
+      "Youth Development": ["যুব উন্নয়ন", "youth development"]
+      "Food Assistance": ["খাদ্য সহায়তা", "food assistance", "food aid"]
+      "Fisheries and Livestock": ["মৎস্য ও প্রাণিসম্পদ", "মৎস্য", "প্রাণিসম্পদ", "fisheries", "livestock", "fisheries and livestock"]
+      "Forest and Environment": ["বন ও পরিবেশ", "পরিবেশ", "forest and environment", "environment"]
+      "Information": ["তথ্য খাত", "information sector"]
+      "Legal Aid": ["আইনি সহায়তা", "আইন সহায়তা", "legal aid"]
+      "Research": ["গবেষণা", "research"]
+      "Roads and Highways": ["সড়ক ও জনপথ", "সড়ক", "roads and highways", "roads"]
+      "Culture and Civilization": ["সংস্কৃতি ও সভ্যতা", "সংস্কৃতি", "culture"]
+      "Afforestation or Tree Plantation": ["বনায়ন", "বৃক্ষরোপণ", "afforestation", "tree plantation"]
+      "Religious": ["ধর্মীয়", "religious"]
+      "Labour and Employment": ["শ্রম ও কর্মসংস্থান", "শ্রম", "labour", "labor", "labour and employment"]
+      "ICT Development": ["আইসিটি", "আইসিটি উন্নয়ন", "ict", "ict development"]
+      "Livelihood": ["জীবিকা", "জীবিকায়ন", "livelihood"]
+      "Garments": ["পোশাক শিল্প", "garments"]
+      "Migrants": ["অভিবাসী", "migrants", "migration"]
+      "Sustainable Development Goals (SDG)": ["টেকসই উন্নয়ন অভীষ্ট খাত", "এসডিজি খাত", "sdg sector", "sustainable development goals sector"]
+      "Minority Development": ["সংখ্যালঘু উন্নয়ন", "সংখ্যালঘু", "minority development"]
+      "Energy and Mineral Resource": ["জ্বালানি ও খনিজ সম্পদ", "খনিজ সম্পদ", "mineral resources"]
+      "Others": ["অন্যান্য খাত", "other sectors"]
+      "Faith based Culture and Recreation": ["ধর্মভিত্তিক সংস্কৃতি ও বিনোদন", "ধর্মভিত্তিক সংস্কৃতি", "faith based culture"]
+      "Public Order and Safety": ["জনশৃঙ্খলা ও নিরাপত্তা", "জনশৃঙ্খলা", "public order and safety", "public order"]
+      "Poverty Reduction and Decent Employment": ["দারিদ্র্য বিমোচন", "দারিদ্র্য বিমোচন ও সম্মানজনক কর্মসংস্থান", "poverty reduction", "poverty"]
+      "Power and Energy": ["বিদ্যুৎ ও জ্বালানি", "বিদ্যুৎ", "জ্বালানি", "power and energy", "energy"]
+      "Transport and Communication": ["পরিবহন ও যোগাযোগ", "পরিবহন", "transport and communication", "transport"]
+      "Environmental Conservation and Sustainable Development": ["পরিবেশ সংরক্ষণ ও টেকসই উন্নয়ন", "পরিবেশ সংরক্ষণ", "environmental conservation"]
+      "Climate Change": ["জলবায়ু পরিবর্তন", "জলবায়ু", "climate change", "climate"]
+      "Water Sanitation and Hygiene (WASH)": ["ওয়াশ", "পানি ও স্যানিটেশন", "স্যানিটেশন", "wash", "water and sanitation", "water sanitation and hygiene"]
+      "Housing and Community Amenities": ["আবাসন ও কমিউনিটি সুবিধা", "আবাসন", "housing"]
+      "Disaster Management": ["দুর্যোগ ব্যবস্থাপনা", "দুর্যোগ", "disaster management", "disaster"]
+      "Multiple sectors": ["একাধিক খাত", "বহুখাত", "বহু খাত", "multiple sectors"]
+    value_labels: &sector_labels
+      "Health": "স্বাস্থ্য"
+      "Education and Human Resource Development": "শিক্ষা ও মানবসম্পদ উন্নয়ন"
+      "Agriculture": "কৃষি"
+      "Local Government": "স্থানীয় সরকার"
+      "Social Protection": "সামাজিক সুরক্ষা"
+      "Innovation Science and Information Technology": "উদ্ভাবন, বিজ্ঞান ও তথ্যপ্রযুক্তি"
+      "Women Empowerment": "নারী ক্ষমতায়ন"
+      "Youth Development": "যুব উন্নয়ন"
+      "Food Assistance": "খাদ্য সহায়তা"
+      "Fisheries and Livestock": "মৎস্য ও প্রাণিসম্পদ"
+      "Forest and Environment": "বন ও পরিবেশ"
+      "Information": "তথ্য"
+      "Legal Aid": "আইনি সহায়তা"
+      "Research": "গবেষণা"
+      "Roads and Highways": "সড়ক ও জনপথ"
+      "Culture and Civilization": "সংস্কৃতি ও সভ্যতা"
+      "Afforestation or Tree Plantation": "বনায়ন অথবা বৃক্ষরোপণ"
+      "Religious": "ধর্মীয়"
+      "Labour and Employment": "শ্রম ও কর্মসংস্থান"
+      "ICT Development": "আইসিটি উন্নয়ন"
+      "Livelihood": "জীবিকা"
+      "Garments": "পোশাক শিল্প"
+      "Migrants": "অভিবাসী"
+      "Sustainable Development Goals (SDG)": "টেকসই উন্নয়ন অভীষ্ট (এসডিজি)"
+      "Minority Development": "সংখ্যালঘু উন্নয়ন"
+      "Energy and Mineral Resource": "জ্বালানি ও খনিজ সম্পদ"
+      "Others": "অন্যান্য"
+      "Faith based Culture and Recreation": "ধর্মভিত্তিক সংস্কৃতি ও বিনোদন"
+      "Public Order and Safety": "জনশৃঙ্খলা ও নিরাপত্তা"
+      "Poverty Reduction and Decent Employment": "দারিদ্র্য বিমোচন ও সম্মানজনক কর্মসংস্থান"
+      "Power and Energy": "বিদ্যুৎ ও জ্বালানি"
+      "Transport and Communication": "পরিবহন ও যোগাযোগ"
+      "Environmental Conservation and Sustainable Development": "পরিবেশ সংরক্ষণ ও টেকসই উন্নয়ন"
+      "Climate Change": "জলবায়ু পরিবর্তন"
+      "Water Sanitation and Hygiene (WASH)": "পানি, স্যানিটেশন ও স্বাস্থ্যবিধি (ওয়াশ)"
+      "Housing and Community Amenities": "আবাসন ও কমিউনিটি সুবিধা"
+      "Disaster Management": "দুর্যোগ ব্যবস্থাপনা"
+      "Multiple sectors": "একাধিক খাত"
+  spend.source:
+    entity: spend
+    label: ব্যয়ের উৎস
+    label_en: Expenditure source
+    expr: sx.source
+    type: text
+    synonyms: [উৎস, source, form]
+    values:
+      fd6: [প্রকল্পের ব্যয়, প্রকল্পে ব্যয়, প্রকল্পের খরচ, project expenditure, project spending]
+      fd7: [ত্রাণের ব্যয়, ত্রাণে ব্যয়, ত্রাণের খরচ, relief expenditure, relief spending]
+      fc1: [অনুদানের ব্যয়, অনুদানে ব্যয়, অনুদানের খরচ, donation expenditure, donation spending]
+    value_labels: {fd6: প্রকল্প (এফডি-৬), fd7: ত্রাণ (এফডি-৭), fc1: এককালীন অনুদান (এফসি-১)}
+    value_labels_en: {fd6: Project (FD-6), fd7: Relief (FD-7), fc1: FC-1 donation}
+  # FD-6 budget / FD-7 area allocations (numeric) / FC-1 amount (commas in a few rows)
+  spend.amount: {entity: spend, label: ব্যয় (অনুমোদিত বাজেট), label_en: Expenditure (approved budget), expr: "{num:REPLACE(sx.amount, ',', '')}", type: money, synonyms: [ব্যয়, খরচ, ব্যয়ের পরিমাণ, পরিমাণ, অর্থ, বাজেট, বরাদ্দ, expenditure, spending, expense, expenses, amount, budget]}
+  # approval date of the project / relief / donation (text dates; impossible years -> unknown, as donation.approval)
+  spend.approval: {entity: spend, label: অনুমোদনের তারিখ, label_en: Approval date, expr: "CASE WHEN {date:sx.approval_txt} < '2000-01-01' OR {date:sx.approval_txt} > {add_days:3650} THEN NULL ELSE {date:sx.approval_txt} END", type: date, synonyms: [অনুমোদন, অনুমোদিত, অনুমোদনের তারিখ, approved, approval]}
+
+  # FD-2 fund releases (subject `fd2`). NGO district etc. via ngo.* (fr -> n).
+  fd2.project:  {entity: fd2, label: প্রকল্প/কার্যক্রমের নাম, label_en: Project / activity, expr: fr.project_name, type: text, synonyms: [প্রকল্পের নাম, কার্যক্রমের নাম, project name]}
+  fd2.source:
+    entity: fd2
+    label: এফডি-২-এর উৎস
+    label_en: FD-2 source
+    expr: fr.source
+    type: text
+    synonyms: [উৎস, ফরম, ফর্ম, ধরন, source, form, form type, type]
+    values:
+      fd6: [প্রকল্পের অর্থছাড়, project release, project releases]
+      fd7: [ত্রাণের অর্থছাড়, relief release, relief releases]
+      fc1: [অনুদানের অর্থছাড়, donation release, donation releases]
+    value_labels: {fd6: প্রকল্প (এফডি-৬), fd7: ত্রাণ (এফডি-৭), fc1: এককালীন অনুদান (এফসি-১)}
+    value_labels_en: {fd6: Project (FD-6), fd7: Relief (FD-7), fc1: FC-1 donation}
+  fd2.amount:   {entity: fd2, label: অর্থছাড়ের পরিমাণ, label_en: Release amount, expr: "{num:REPLACE(fr.amount, ',', '')}", type: money, synonyms: [অর্থছাড়ের পরিমাণ, প্রস্তাবিত অর্থছাড়, ছাড়কৃত অর্থ, পরিমাণ, অর্থ, amount, release amount, released amount]}
+  fd2.project_year:
+    entity: fd2
+    label: প্রকল্প বছর
+    label_en: Project year
+    expr: fr.year_label
+    value_map: fd2_year
+    type: text
+    synonyms: [প্রকল্প বছর, প্রকল্পের বছর, project year]
+    values:
+      ১ম বছর: [১ম বছর, প্রথম বছর, first year, year 1]
+      ২য় বছর: [২য় বছর, দ্বিতীয় বছর, second year, year 2]
+      ৩য় বছর: [৩য় বছর, তৃতীয় বছর, third year, year 3]
+      ৪র্থ বছর: [৪র্থ বছর, চতুর্থ বছর, fourth year, year 4]
+      ৫ম বছর: [৫ম বছর, পঞ্চম বছর, fifth year, year 5]
+    value_labels_en: {১ম বছর: Year 1, ২য় বছর: Year 2, ৩য় বছর: Year 3, ৪র্থ বছর: Year 4, ৫ম বছর: Year 5}
+  # FD-6 FD-2s keep the release date in amount_withdrawn_year (~48% filled); FD-7 / FC-1 in release_date (15-22%)
+  fd2.release:  {entity: fd2, label: অর্থছাড়ের তারিখ, label_en: Release date, expr: "{date:fr.release_txt}", type: date, synonyms: [অর্থছাড়ের তারিখ, ছাড়ের তারিখ, release date, released]}
+
+  # FC-1 one-time donations (subject `donation`). District / division = the NGO's (ngo.* fields via fc -> n).
+  donation.project:  {entity: donation, label: অনুদানের প্রকল্প, label_en: Donation project, expr: fc.prokolpo_name, type: text, synonyms: [অনুদানের প্রকল্প, donation project]}
+  # total_amount is varchar: a few values use commas ('1,23,456': MySQL would cast it to 1) and two say 'NF' (-> 0)
+  donation.amount:   {entity: donation, label: অনুদানের পরিমাণ, label_en: Donation amount, expr: "{num:REPLACE(fc.total_amount, ',', '')}", type: money, synonyms: [অনুদানের পরিমাণ, অনুদানের অর্থ, অনুদানের টাকা, পরিমাণ, অর্থ, amount, donation amount, donated amount]}
+  donation.beneficiaries: {entity: donation, label: অনুদানের উপকারভোগী, label_en: Donation beneficiaries, expr: "{num:REPLACE(fc.total_number_of_beneficiaries, ',', '')}", type: num, synonyms: [উপকারভোগী, সুবিধাভোগী, beneficiary, beneficiaries]}
+  donation.donor:    {entity: donation, label: অনুদানদাতা, label_en: Donor, expr: fx.name, type: text, synonyms: [অনুদানদাতা, দাতা, donor, donors]}
+  donation.donor_country: {entity: donation, label: অনুদানদাতা দেশ, label_en: Donor country, expr: fx.country, value_map: country, type: text, synonyms: [দাতা দেশ, অনুদানদাতা দেশ, দাতার দেশ, দেশ, donor country, donor countries, country], display: country}
+  # approval / start: one approval year 2919 and 2924 and a start in 1900 in the real DB -> unknown
+  donation.approval: {entity: donation, label: অনুদান অনুমোদনের তারিখ, label_en: Donation approval date, expr: "CASE WHEN {date:fc.ngo_prokolpo_approval_date} < '2000-01-01' OR {date:fc.ngo_prokolpo_approval_date} > {add_days:3650} THEN NULL ELSE {date:fc.ngo_prokolpo_approval_date} END", type: date, synonyms: [অনুমোদন, অনুমোদিত, অনুমোদনের তারিখ, approved, approval]}
+  donation.start:    {entity: donation, label: অনুদান প্রকল্প শুরু, label_en: Donation start, expr: "CASE WHEN {date:fc.ngo_prokolpo_start_date} < '2000-01-01' OR {date:fc.ngo_prokolpo_start_date} > {add_days:3650} THEN NULL ELSE {date:fc.ngo_prokolpo_start_date} END", type: date, synonyms: [শুরু, শুরুর তারিখ, start]}
+  donation.end:      {entity: donation, label: অনুদান প্রকল্প শেষ, label_en: Donation end, expr: "{date:fc.ngo_prokolpo_end_date}", type: date, synonyms: [সমাপ্তি, সমাপ্তির তারিখ, মেয়াদ, end date]}
+  donation.status:
+    entity: donation
+    label: অনুদান প্রকল্পের অবস্থা
+    label_en: Donation project status
+    expr: "CASE WHEN {date:fc.ngo_prokolpo_end_date} IS NULL THEN 'তারিখ অজানা' WHEN {date:fc.ngo_prokolpo_end_date} >= {today} THEN 'চলমান' ELSE 'সমাপ্ত' END"
+    type: text
+    synonyms: [অবস্থা, status]
+    values:
+      চলমান: [চলমান, চালু, running, ongoing, active]
+      সমাপ্ত: [সমাপ্ত, শেষ হওয়া, completed, closed]
+      তারিখ অজানা: [তারিখ অজানা]
+    value_labels_en: {চলমান: Ongoing, সমাপ্ত: Completed, তারিখ অজানা: Date unknown}
+
+  # FD-7 relief (subject `relief`). Shared words (জেলা, বাজেট, …) resolve here only when relief is the subject.
+  relief.name:     {entity: relief, label: ত্রাণ প্রকল্পের নাম, label_en: Relief project name, expr: r.ngo_prokolpo_name, type: text, synonyms: [ত্রাণ প্রকল্পের নাম, relief project name]}
+  relief.division: {entity: relief, label: ত্রাণের বিভাগ, label_en: Relief division, expr: rv.bn_name, type: text, synonyms: [বিভাগ, division, ত্রাণের বিভাগ]}
+  relief.district: {entity: relief, label: ত্রাণের জেলা, label_en: Relief district, expr: rd.bn_name, type: text, synonyms: [জেলা, district, zila, ত্রাণের জেলা, কর্ম এলাকা, relief district]}
+  relief.upazila:  {entity: relief, label: ত্রাণের উপজেলা, label_en: Relief upazila, expr: ru.bn_name, type: text, synonyms: [উপজেলা, upazila, upozila, ত্রাণের উপজেলা]}
+  relief.budget:   {entity: relief, label: ত্রাণ বরাদ্দ, label_en: Relief allocation, expr: "{num:ra.allocated_budget}", type: money, synonyms: [ত্রাণ বরাদ্দ, ত্রাণের বাজেট, ত্রাণ বাজেট, বরাদ্দ, বাজেট, budget, allocation, allocated budget, relief budget, relief allocation]}
+  relief.beneficiaries: {entity: relief, label: ত্রাণের উপকারভোগী, label_en: Relief beneficiaries, expr: "{num:ra.beneficiaries}", type: num, synonyms: [উপকারভোগী, সুবিধাভোগী, beneficiary, beneficiaries, ত্রাণের উপকারভোগী]}
+  relief.approval: {entity: relief, label: ত্রাণ অনুমোদনের তারিখ, label_en: Relief approval date, expr: "{date:r.ngo_prokolpo_approval_date}", type: date, synonyms: [অনুমোদন, অনুমোদিত, অনুমোদনের তারিখ, approved, approval]}
+  relief.start:    {entity: relief, label: ত্রাণ শুরু, label_en: Relief start, expr: "{date:r.ngo_prokolpo_start_date}", type: date, synonyms: [শুরু, শুরুর তারিখ, start]}
+  relief.end:      {entity: relief, label: ত্রাণ শেষ, label_en: Relief end, expr: "{date:r.ngo_prokolpo_end_date}", type: date, synonyms: [সমাপ্তি, সমাপ্তির তারিখ, মেয়াদ, end date]}
+  relief.status:
+    entity: relief
+    label: ত্রাণ প্রকল্পের অবস্থা
+    label_en: Relief status
+    expr: "CASE WHEN {date:r.ngo_prokolpo_end_date} IS NULL THEN 'তারিখ অজানা' WHEN {date:r.ngo_prokolpo_end_date} >= {today} THEN 'চলমান' ELSE 'সমাপ্ত' END"
+    type: text
+    synonyms: [অবস্থা, status]
+    values:
+      চলমান: [চলমান, চালু, running, ongoing, active]
+      সমাপ্ত: [সমাপ্ত, শেষ হওয়া, completed, closed]
+      তারিখ অজানা: [তারিখ অজানা]
+    value_labels_en: {চলমান: Ongoing, সমাপ্ত: Completed, তারিখ অজানা: Date unknown}
+
+  # pseudo fields: time buckets of whichever date field the query targets
+  # BA FD-6: main sector (same words / labels as spend.sector). vote: false keeps sector words selecting the
+  # sector-expenditure report; with a project word ("স্বাস্থ্য খাতের প্রকল্প") they filter projects.
+  project.sector:
+    entity: project
+    label: মূল খাত
+    label_en: Main sector
+    expr: "CASE WHEN p.subject_id LIKE '%,%' THEN 'Multiple sectors' ELSE REPLACE(ps.name, '  ', ' ') END"
+    type: text
+    vote: false
+    synonyms: [মূল খাত, প্রকল্পের খাত, খাত, খাতসমূহ, সেক্টর, main sector, project sector, sector, sectors]
+    values: *sector_values
+    value_labels: *sector_labels
+  # SDG: grouping counts a project under each of its goals; filtering = the project has that goal (filter_expr)
+  project.sdg:
+    entity: project
+    label: টেকসই উন্নয়ন লক্ষ্যমাত্রা (এসডিজি)
+    label_en: SDG
+    expr: sg.goal
+    list_as: project.sdgs        # a filtered list shows the project's goals without fanning out
+    filter_expr: "p.id IN (SELECT s_d_g_development_goals.fc1_form_id FROM s_d_g_development_goals WHERE s_d_g_development_goals.type = 'fd6' AND (CASE REPLACE(REPLACE(REPLACE(s_d_g_development_goals.goal, '[', ''), ']', ''), '\"', '') + 0 WHEN 1 THEN 'SDG 1' WHEN 2 THEN 'SDG 2' WHEN 3 THEN 'SDG 3' WHEN 4 THEN 'SDG 4' WHEN 5 THEN 'SDG 5' WHEN 6 THEN 'SDG 6' WHEN 7 THEN 'SDG 7' WHEN 8 THEN 'SDG 8' WHEN 9 THEN 'SDG 9' WHEN 10 THEN 'SDG 10' WHEN 11 THEN 'SDG 11' WHEN 12 THEN 'SDG 12' WHEN 13 THEN 'SDG 13' WHEN 14 THEN 'SDG 14' WHEN 15 THEN 'SDG 15' WHEN 16 THEN 'SDG 16' WHEN 17 THEN 'SDG 17' END) $cond)"
+    type: text
+    synonyms: [এসডিজি, টেকসই উন্নয়ন লক্ষ্যমাত্রা, টেকসই উন্নয়ন অভীষ্ট, sdg, sdgs, sustainable development goal, sustainable development goals]
+    values:
+      "SDG 1": ["এসডিজি ১", "এসডিজি-১", "sdg 1", "sdg-1", "sdg1", "দারিদ্র্য বিলোপ", "no poverty"]
+      "SDG 2": ["এসডিজি ২", "এসডিজি-২", "sdg 2", "sdg-2", "sdg2", "ক্ষুধা মুক্তি", "zero hunger"]
+      "SDG 3": ["এসডিজি ৩", "এসডিজি-৩", "sdg 3", "sdg-3", "sdg3", "সুস্বাস্থ্য ও কল্যাণ", "good health and well-being"]
+      "SDG 4": ["এসডিজি ৪", "এসডিজি-৪", "sdg 4", "sdg-4", "sdg4", "গুণগত শিক্ষা", "quality education"]
+      "SDG 5": ["এসডিজি ৫", "এসডিজি-৫", "sdg 5", "sdg-5", "sdg5", "জেন্ডার সমতা", "gender equality"]
+      "SDG 6": ["এসডিজি ৬", "এসডিজি-৬", "sdg 6", "sdg-6", "sdg6", "নিরাপদ পানি ও পয়ঃনিষ্কাশন", "clean water and sanitation"]
+      "SDG 7": ["এসডিজি ৭", "এসডিজি-৭", "sdg 7", "sdg-7", "sdg7", "সাশ্রয়ী ও দূষণমুক্ত জ্বালানি", "affordable and clean energy"]
+      "SDG 8": ["এসডিজি ৮", "এসডিজি-৮", "sdg 8", "sdg-8", "sdg8", "শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি", "decent work and economic growth"]
+      "SDG 9": ["এসডিজি ৯", "এসডিজি-৯", "sdg 9", "sdg-9", "sdg9", "শিল্প, উদ্ভাবন ও অবকাঠামো", "industry, innovation and infrastructure"]
+      "SDG 10": ["এসডিজি ১০", "এসডিজি-১০", "sdg 10", "sdg-10", "sdg10", "অসমতার হ্রাস", "reduced inequalities"]
+      "SDG 11": ["এসডিজি ১১", "এসডিজি-১১", "sdg 11", "sdg-11", "sdg11", "টেকসই নগর ও জনপদ", "sustainable cities and communities"]
+      "SDG 12": ["এসডিজি ১২", "এসডিজি-১২", "sdg 12", "sdg-12", "sdg12", "পরিমিত ভোগ ও টেকসই উৎপাদন", "responsible consumption and production"]
+      "SDG 13": ["এসডিজি ১৩", "এসডিজি-১৩", "sdg 13", "sdg-13", "sdg13", "জলবায়ু কার্যক্রম", "climate action"]
+      "SDG 14": ["এসডিজি ১৪", "এসডিজি-১৪", "sdg 14", "sdg-14", "sdg14", "জলজ জীবন", "life below water"]
+      "SDG 15": ["এসডিজি ১৫", "এসডিজি-১৫", "sdg 15", "sdg-15", "sdg15", "স্থলজ জীবন", "life on land"]
+      "SDG 16": ["এসডিজি ১৬", "এসডিজি-১৬", "sdg 16", "sdg-16", "sdg16", "শান্তি, ন্যায়বিচার ও কার্যকর প্রতিষ্ঠান", "peace, justice and strong institutions"]
+      "SDG 17": ["এসডিজি ১৭", "এসডিজি-১৭", "sdg 17", "sdg-17", "sdg17", "লক্ষ্যমাত্রা অর্জনে অংশীদারিত্ব", "partnerships for the goals"]
+    value_labels:
+      "SDG 1": "এসডিজি ১: দারিদ্র্য বিলোপ"
+      "SDG 2": "এসডিজি ২: ক্ষুধা মুক্তি"
+      "SDG 3": "এসডিজি ৩: সুস্বাস্থ্য ও কল্যাণ"
+      "SDG 4": "এসডিজি ৪: গুণগত শিক্ষা"
+      "SDG 5": "এসডিজি ৫: জেন্ডার সমতা"
+      "SDG 6": "এসডিজি ৬: নিরাপদ পানি ও পয়ঃনিষ্কাশন"
+      "SDG 7": "এসডিজি ৭: সাশ্রয়ী ও দূষণমুক্ত জ্বালানি"
+      "SDG 8": "এসডিজি ৮: শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি"
+      "SDG 9": "এসডিজি ৯: শিল্প, উদ্ভাবন ও অবকাঠামো"
+      "SDG 10": "এসডিজি ১০: অসমতার হ্রাস"
+      "SDG 11": "এসডিজি ১১: টেকসই নগর ও জনপদ"
+      "SDG 12": "এসডিজি ১২: পরিমিত ভোগ ও টেকসই উৎপাদন"
+      "SDG 13": "এসডিজি ১৩: জলবায়ু কার্যক্রম"
+      "SDG 14": "এসডিজি ১৪: জলজ জীবন"
+      "SDG 15": "এসডিজি ১৫: স্থলজ জীবন"
+      "SDG 16": "এসডিজি ১৬: শান্তি, ন্যায়বিচার ও কার্যকর প্রতিষ্ঠান"
+      "SDG 17": "এসডিজি ১৭: লক্ষ্যমাত্রা অর্জনে অংশীদারিত্ব"
+    value_labels_en:
+      "SDG 1": "SDG 1: No Poverty"
+      "SDG 2": "SDG 2: Zero Hunger"
+      "SDG 3": "SDG 3: Good Health and Well-being"
+      "SDG 4": "SDG 4: Quality Education"
+      "SDG 5": "SDG 5: Gender Equality"
+      "SDG 6": "SDG 6: Clean Water and Sanitation"
+      "SDG 7": "SDG 7: Affordable and Clean Energy"
+      "SDG 8": "SDG 8: Decent Work and Economic Growth"
+      "SDG 9": "SDG 9: Industry, Innovation and Infrastructure"
+      "SDG 10": "SDG 10: Reduced Inequalities"
+      "SDG 11": "SDG 11: Sustainable Cities and Communities"
+      "SDG 12": "SDG 12: Responsible Consumption and Production"
+      "SDG 13": "SDG 13: Climate Action"
+      "SDG 14": "SDG 14: Life Below Water"
+      "SDG 15": "SDG 15: Life on Land"
+      "SDG 16": "SDG 16: Peace, Justice and Strong Institutions"
+      "SDG 17": "SDG 17: Partnerships for the Goals"
+  # Project geography = project working areas (BA / Laravel FD-6 report), not the NGO's office address. Grouping fans out
+  # (a project in several districts counts once in each; summed budgets then repeat per district: money by district =
+  # entities.parea area allocation). Filtering = the project works there (filter_expr). "এনজিওর জেলা" = ngo.district.
+  project.division: {entity: project, label: প্রকল্পের বিভাগ, label_en: Project division, expr: av.name, list_as: project.divisions, filter_expr: "p.id IN (SELECT fd6_form_prokolpo_areas.fd6_form_id FROM fd6_form_prokolpo_areas JOIN divisions ON divisions.id = CASE WHEN fd6_form_prokolpo_areas.division_name NOT LIKE '%,%' THEN fd6_form_prokolpo_areas.division_name END WHERE divisions.bn_name $cond)", type: text, synonyms: [বিভাগ, division, প্রকল্পের বিভাগ, প্রকল্প এলাকার বিভাগ]}
+  project.district: {entity: project, label: প্রকল্পের জেলা, label_en: Project district, expr: ad.name, list_as: project.districts, filter_expr: "p.id IN (SELECT fd6_form_prokolpo_areas.fd6_form_id FROM fd6_form_prokolpo_areas JOIN districts ON districts.id = CASE WHEN fd6_form_prokolpo_areas.district_name NOT LIKE '%,%' THEN fd6_form_prokolpo_areas.district_name END WHERE districts.bn_name $cond)", type: text, synonyms: [জেলা, district, zila, প্রকল্পের জেলা, প্রকল্প এলাকার জেলা]}
+  project.upazila:  {entity: project, label: প্রকল্পের উপজেলা, label_en: Project upazila, expr: au.name, list_as: project.upazilas, filter_expr: "p.id IN (SELECT fd6_form_prokolpo_areas.fd6_form_id FROM fd6_form_prokolpo_areas JOIN upazilas ON upazilas.id = CASE WHEN fd6_form_prokolpo_areas.upozila_name NOT LIKE '%,%' THEN fd6_form_prokolpo_areas.upozila_name END WHERE upazilas.bn_name $cond)", type: text, synonyms: [উপজেলা, upazila, upozila, প্রকল্পের উপজেলা, প্রকল্প এলাকার উপজেলা]}
+  project.districts: {entity: project, label: প্রকল্প এলাকা (জেলা), label_en: Project districts, expr: al.names, type: text, synonyms: [প্রকল্পের জেলাসমূহ, project districts]}
+  project.divisions: {entity: project, label: প্রকল্প এলাকা (বিভাগ), label_en: Project divisions, expr: lv.names, type: text, synonyms: [প্রকল্পের বিভাগসমূহ, project divisions]}
+  project.upazilas: {entity: project, label: প্রকল্প এলাকা (উপজেলা), label_en: Project upazilas, expr: lu.names, type: text, synonyms: [প্রকল্পের উপজেলাসমূহ, project upazilas]}
+  project.sdgs:     {entity: project, label: এসডিজি, label_en: SDGs, expr: sl.goals, type: text, synonyms: [এসডিজি তালিকা, sdg list]}
+  # beneficiary split = sum over the project's areas (see tables.pa); recorded for ~1% of real area rows
+  project.ben_male:     {entity: project, label: পুরুষ উপকারভোগী, label_en: Male beneficiaries, expr: pb.male, type: num, synonyms: [পুরুষ উপকারভোগী, male beneficiaries, men beneficiaries]}
+  project.ben_female:   {entity: project, label: নারী উপকারভোগী, label_en: Female beneficiaries, expr: pb.female, type: num, synonyms: [নারী উপকারভোগী, মহিলা উপকারভোগী, female beneficiaries, women beneficiaries]}
+  project.ben_children: {entity: project, label: শিশু উপকারভোগী, label_en: Child beneficiaries, expr: pb.children, type: num, synonyms: [শিশু উপকারভোগী, child beneficiaries, children beneficiaries]}
+  project.ben_others:   {entity: project, label: লিঙ্গ-বৈচিত্র্যময় উপকারভোগী, label_en: Gender-diverse beneficiaries, expr: pb.others, type: num, synonyms: [লিঙ্গ বৈচিত্র্যময় উপকারভোগী, লিঙ্গ-বৈচিত্র্যময় উপকারভোগী, gender diverse beneficiaries]}
+  project.ben_disabled: {entity: project, label: প্রতিবন্ধী উপকারভোগী, label_en: Beneficiaries with disabilities, expr: pb.disabled, type: num, synonyms: [প্রতিবন্ধী উপকারভোগী, প্রতিবন্ধী ব্যক্তি, persons with disabilities, disabled beneficiaries]}
+
+  # BA FD-6 geography summary: project areas (see tables.pa)
+  parea.division: {entity: parea, label: প্রকল্প এলাকার বিভাগ, label_en: Project area division, expr: pv.bn_name, type: text, synonyms: [বিভাগ, division, প্রকল্প এলাকার বিভাগ]}
+  parea.district: {entity: parea, label: প্রকল্প এলাকার জেলা, label_en: Project area district, expr: pd.bn_name, type: text, synonyms: [জেলা, district, zila, প্রকল্প এলাকার জেলা]}
+  parea.upazila:  {entity: parea, label: প্রকল্প এলাকার উপজেলা, label_en: Project area upazila, expr: pu.bn_name, type: text, synonyms: [উপজেলা, upazila, upozila, প্রকল্প এলাকার উপজেলা]}
+  parea.budget:   {entity: parea, label: এলাকার বরাদ্দ, label_en: Area allocation, expr: pa.budget, type: money, synonyms: [বরাদ্দ, বাজেট, এলাকার বরাদ্দ, প্রকল্প এলাকা বরাদ্দ, budget, allocation, allocated budget, area allocation]}
+  parea.beneficiaries: {entity: parea, label: উপকারভোগী, label_en: Beneficiaries, expr: pa.beneficiaries, type: num, synonyms: [উপকারভোগী, সুবিধাভোগী, beneficiary, beneficiaries]}
+  parea.male:     {entity: parea, label: পুরুষ, label_en: Men, expr: pa.male, type: num, synonyms: [পুরুষ উপকারভোগী, male beneficiaries, men beneficiaries]}
+  parea.female:   {entity: parea, label: নারী, label_en: Women, expr: pa.female, type: num, synonyms: [নারী উপকারভোগী, মহিলা উপকারভোগী, female beneficiaries, women beneficiaries]}
+  parea.children: {entity: parea, label: শিশু, label_en: Children, expr: pa.children, type: num, synonyms: [শিশু উপকারভোগী, child beneficiaries, children beneficiaries]}
+  parea.others:   {entity: parea, label: লিঙ্গ বৈচিত্র্য, label_en: Gender diverse, expr: pa.others, type: num, synonyms: [লিঙ্গ বৈচিত্র্যময় উপকারভোগী, লিঙ্গ-বৈচিত্র্যময় উপকারভোগী, gender diverse beneficiaries]}
+  parea.disabled: {entity: parea, label: প্রতিবন্ধী ব্যক্তি, label_en: Persons with disabilities, expr: pa.disabled, type: num, synonyms: [প্রতিবন্ধী উপকারভোগী, প্রতিবন্ধী ব্যক্তি, persons with disabilities, disabled beneficiaries]}
+
+  # FD-8 renewal: status from the registration end date (90 days = the NGO insight's window; urgent = 30 days)
+  renewal.expiry:   {entity: renewal, label: মেয়াদ শেষের তারিখ, label_en: Expiry date, expr: rn.reg_end_date, type: date, synonyms: [মেয়াদ শেষের তারিখ, মেয়াদ শেষ, মেয়াদ, expiry date, expiry]}
+  renewal.status:
+    entity: renewal
+    label: নবায়ন অবস্থা
+    label_en: Renewal status
+    expr: "CASE WHEN rn.reg_end_date < {today} THEN 'মেয়াদোত্তীর্ণ' WHEN rn.reg_end_date <= {add_days:90} THEN 'আসন্ন মেয়াদ শেষ' ELSE 'বৈধ' END"
+    type: text
+    synonyms: [অবস্থা, নবায়ন অবস্থা, নবায়নের অবস্থা, status, renewal status]
+    values:
+      মেয়াদোত্তীর্ণ:    [মেয়াদোত্তীর্ণ, মেয়াদ উত্তীর্ণ, expired, overdue]
+      আসন্ন মেয়াদ শেষ: [আসন্ন মেয়াদ শেষ, আসন্ন, শীঘ্রই মেয়াদ শেষ, expiring soon, due soon]
+      বৈধ:            [বৈধ, valid]
+    value_labels_en: {মেয়াদোত্তীর্ণ: Expired, আসন্ন মেয়াদ শেষ: Expiring soon, বৈধ: Valid}
+  renewal.days:     {entity: renewal, label: দিন (মেয়াদ শেষ পর্যন্ত), label_en: Days to expiry, expr: "{days_to:rn.reg_end_date}", type: num, synonyms: [বাকি দিন, দিন বাকি, days left, days to expiry]}
+  renewal.term:     {entity: renewal, label: মেয়াদকাল (বছর), label_en: Term (years), expr: "{years_between:rn.reg_start_date,rn.reg_end_date}", type: num, synonyms: [মেয়াদকাল, term, registration term]}
+  renewal.last_app: {entity: renewal, label: সর্বশেষ নবায়ন আবেদন, label_en: Last renewal application, expr: "DATE(rl.last_at)", type: date, synonyms: [সর্বশেষ নবায়ন, সর্বশেষ নবায়ন আবেদন, last renewal]}
+
+  time.year:  {entity: null, label: বছর, label_en: Year, grain: year,  type: grain, synonyms: [বছর, সাল, year, yearly, বার্ষিক]}
+  time.month: {entity: null, label: মাস, label_en: Month, grain: month, type: grain, synonyms: [মাস, month, monthly, মাসিক]}
+
+# Management overview ("সারসংক্ষেপ" / "summary", see language_bn.yaml words.overview).
+# KPI tiles = summary items marked `overview:` above; alerts = each entity's insights.
+# Each section is an ordinary question answered by the rule engine; the user's filters and time range
+# (e.g. "ঢাকা জেলার সারসংক্ষেপ", "summary 2025") are appended to it. "বিস্তারিত / Details" opens it as a full report.
+# `title` / `title_en` describe the section in management terms; `rows` caps the rows shown on the overview.
+overview:
+  sections:
+    - {entity: ngo,     q: "নিবন্ধন অবস্থা অনুসারে এনজিও",                  title: "নিবন্ধনের অবস্থা",            title_en: "Registration status"}
+    - {entity: ngo,     q: "বিভাগ ও ধরন অনুসারে এনজিও",                     title: "বিভাগভিত্তিক দেশি ও বিদেশি এনজিও", title_en: "Local and foreign NGOs by division"}
+    - {entity: ngo,     q: "বছর অনুসারে নিবন্ধিত এনজিও",                     title: "নিবন্ধনের প্রবণতা",            title_en: "Registration trend",           rows: 12}
+    - {entity: project, q: "বছর অনুসারে প্রকল্পের মোট বাজেট",                 title: "বছরভিত্তিক প্রকল্প বাজেট",       title_en: "Project budget by year",       rows: 12}
+    - {entity: project, q: "শীর্ষ ১০ দাতা মোট বাজেট অনুসারে",                  title: "শীর্ষ দাতা সংস্থা (বাজেট)",       title_en: "Top donors by budget"}
+    - {entity: parea,   q: "শীর্ষ ১০ জেলা প্রকল্প এলাকার উপকারভোগী অনুসারে",      title: "শীর্ষ জেলা (উপকারভোগী)",        title_en: "Top districts by beneficiaries"}
+    - {entity: renewal, q: "নবায়ন অবস্থা অনুসারে নিবন্ধন নবায়ন",               title: "নিবন্ধন নবায়নের অবস্থা",         title_en: "Registration renewal status"}
+    - {entity: parea,   q: "বিভাগ অনুসারে প্রকল্প এলাকা",                      title: "প্রকল্প এলাকা: বিভাগভিত্তিক প্রকল্প",  title_en: "Project areas: projects by division"}
+    - {entity: project, q: "এসডিজি অনুসারে প্রকল্প",                          title: "এসডিজি অনুযায়ী প্রকল্প",          title_en: "Projects by SDG",               rows: 17}
+    - {entity: spend,   q: "শীর্ষ ১০ খাত ব্যয় অনুসারে",                         title: "খাতভিত্তিক ব্যয়: শীর্ষ খাত",        title_en: "Sector expenditure: top sectors"}
+    - {entity: fd2,     q: "উৎস অনুসারে অর্থছাড়ের পরিমাণ",                     title: "এফডি-২ অর্থছাড়: উৎস অনুযায়ী",     title_en: "FD-2 releases by source"}
+    - {entity: donation, q: "শীর্ষ ১০ দাতা দেশ অনুদানের পরিমাণ অনুসারে",          title: "এককালীন অনুদান: শীর্ষ দাতা দেশ",   title_en: "FC-1 donations: top donor countries"}
+    - {entity: relief,  q: "শীর্ষ ১০ জেলা ত্রাণ বরাদ্দ অনুসারে",                 title: "ত্রাণ বরাদ্দ: শীর্ষ জেলা",          title_en: "Relief allocation: top districts"}
+    - {entity: expert,  q: "শীর্ষ ১০ দেশ বিদেশী বিশেষজ্ঞ সংখ্যা অনুসারে",          title: "বিশেষজ্ঞদের শীর্ষ দেশ",          title_en: "Top countries of foreign experts"}
+    - {entity: expert,  q: "অবস্থানের বৈধতা অনুসারে বিদেশী বিশেষজ্ঞ",             title: "বিশেষজ্ঞদের অবস্থানের বৈধতা",      title_en: "Foreign experts' stay validity"}
+    - {entity: expert,  q: "শীর্ষ ১০ পদবি বিদেশী বিশেষজ্ঞ সংখ্যা অনুসারে",         title: "বিশেষজ্ঞদের শীর্ষ পদবি",          title_en: "Top positions of foreign experts"}
+
+# Values loaded from the database at startup (and on /api/admin/reload).
+# value_col = stored value; label_col = display label; label_col_en = label in English reports (default label_col); synonym_cols = words users may type.
+gazetteer:
+  - {field: ngo.division, sql: "SELECT bn_name, name FROM divisions", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: ngo.district, sql: "SELECT bn_name, name FROM districts", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1], alias_key: district}
+  - {field: ngo.upazila,  sql: "SELECT bn_name, name FROM upazilas",  value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: expert.country, sql: "SELECT country_name_english, country_name_bangla, country_people_bangla FROM countries", value_col: 0, label_col: 1, label_col_en: 0, synonym_cols: [0, 1, 2], alias_key: country, label_map: country}
+  - {field: donation.donor_country, sql: "SELECT country_name_english, country_name_bangla, country_people_bangla FROM countries", value_col: 0, label_col: 1, label_col_en: 0, synonym_cols: [0, 1, 2], alias_key: country, label_map: country}
+  - {field: ngo.origin,   sql: "SELECT country_name_english, country_name_bangla FROM countries", value_col: 0, label_col: 1, label_col_en: 0, synonym_cols: [0, 1], alias_key: country}
+  # value = same COALESCE as fields.ngo.name, so a recognised name filters with `expr = :p`
+  - {field: ngo.name,     sql: "SELECT COALESCE(NULLIF(TRIM(organization_name_ban), ''), organization_name), organization_name FROM fd_one_forms WHERE COALESCE(NULLIF(TRIM(organization_name_ban), ''), organization_name) IS NOT NULL", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: expert.position, sql: "SELECT DISTINCT fd9_offered_post FROM fd9_forms WHERE fd9_offered_post IS NOT NULL AND fd9_offered_post <> ''", value_col: 0, label_col: 0, synonym_cols: [0], alias_key: position}
+  # relief areas use the same geography tables (values = bn_name, like the NGO fields)
+  - {field: relief.division, sql: "SELECT bn_name, name FROM divisions", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: relief.district, sql: "SELECT bn_name, name FROM districts", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1], alias_key: district}
+  - {field: relief.upazila,  sql: "SELECT bn_name, name FROM upazilas",  value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  # project geography (working areas) and project areas use the same geography tables
+  - {field: project.division, sql: "SELECT bn_name, name FROM divisions", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: project.district, sql: "SELECT bn_name, name FROM districts", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1], alias_key: district}
+  - {field: project.upazila,  sql: "SELECT bn_name, name FROM upazilas",  value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: parea.division, sql: "SELECT bn_name, name FROM divisions", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: parea.district, sql: "SELECT bn_name, name FROM districts", value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1], alias_key: district}
+  - {field: parea.upazila,  sql: "SELECT bn_name, name FROM upazilas",  value_col: 0, label_col: 0, label_col_en: 1, synonym_cols: [0, 1]}
+  - {field: project.donor, sql: "SELECT DISTINCT donors.name FROM donors JOIN donor_organization_information ON donor_organization_information.donor_id = donors.id WHERE donors.name IS NOT NULL AND donors.name <> ''", value_col: 0, label_col: 0, synonym_cols: [0]}

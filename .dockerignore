@@ -1,0 +1,11 @@
+**/node_modules
+**/dist
+**/__pycache__
+backend/.env
+**/.env
+backend/data/auth
+backend/data/platform
+backend/data/tenant_sources
+backend/data/uploads
+backend/logs
+legacy-*

@@ -1,0 +1,2 @@
+# Optional: Composer LLM fallback (ANALYTICS LLM_ENABLED=true). Review aaizaql (alpha) before upgrading.
+aaizaql==0.2.3

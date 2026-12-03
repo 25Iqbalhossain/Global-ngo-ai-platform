@@ -1,0 +1,45 @@
+# Unified requirements for the Global NGO AI Assistance Platform (gateway + ngoab + composer).
+# Install:  pip install -r requirements.txt            (add requirements-llm.txt for Composer's optional LLM fallback)
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.12,<3
+pydantic-settings>=2.3
+python-dotenv>=1.0
+email-validator>=2.2
+httpx>=0.27
+
+# --- NGOAB Knowledge Agent
+redis>=5.2,<6
+opensearch-py>=2.6,<3
+openai>=2.0,<3
+langchain-text-splitters>=1.1
+sentence-transformers>=3.0,<4
+einops==0.8.0
+transformers>=4.41,<5
+numpy>=2.0
+easyocr==1.7.1
+opencv-python-headless>=4.10
+pypdf>=4.2
+pymupdf>=1.24
+python-docx>=1.1
+python-pptx>=0.6.23
+normalizer==0.2.1
+passlib[bcrypt]==1.7.4
+bcrypt==3.2.2
+loguru>=0.7
+portalocker>=2.8
+tqdm>=4.66
+
+# --- Report Composer (Analytics Agent)
+SQLAlchemy>=2.0,<3
+PyMySQL>=1.1
+cryptography>=42
+PyYAML>=6.0
+sqlglot>=25,<28          # mandatory read-only SQL guard
+
+# --- tests
+pytest>=8.3
+pytest-asyncio>=0.24
+
+psycopg[binary]>=3.2,<4

@@ -1,0 +1,11 @@
+{
+  "_comment": "Describes what the knowledge base is about. Edit the 'topics' lists when you add new documents: they are shown to users in the 'I can help with ...' fallback messages. No code change needed, just restart the server.",
+  "assistant_name": "NGOAB Knowledge Assistant",
+  "organization": "NGO Affairs Bureau (NGOAB), Bangladesh",
+  "portal_url": "https://e-service.ngoab.gov.bd",
+  "topics": {
+    "english": "NGO registration and renewal (FD-1, FD-8), project proposals and fund release (FD-6, FD-2), emergency relief (FD-7), appointment of foreign nationals (FD-9, FD-9.1), fees and payment, certificates, name and constitution changes, the Foreign Donations (Voluntary Activities) Regulation Act 2016 and its 2025 amendment, the NGOAB system requirements (SRS) and the admin panels",
+    "bangla": "এনজিও নিবন্ধন ও নবায়ন (FD-1, FD-8), প্রকল্প প্রস্তাব ও অর্থছাড় (FD-6, FD-2), জরুরি ত্রাণ (FD-7), বিদেশি নাগরিক নিয়োগ (FD-9, FD-9.1), ফি ও পেমেন্ট, সনদপত্র, নাম ও গঠনতন্ত্র পরিবর্তন, বৈদেশিক অনুদান (স্বেচ্ছাসেবামূলক কার্যক্রম) নিয়ন্ত্রণ আইন ২০১৬ ও এর ২০২৫ সালের সংশোধনী, NGOAB সিস্টেমের রিকোয়্যারমেন্ট (SRS) এবং অ্যাডমিন প্যানেল",
+    "banglish": "NGO registration o nobayon (FD-1, FD-8), prokolpo prostab o ortho chhar (FD-6, FD-2), joruri tran (FD-7), bideshi nagorik niyog (FD-9, FD-9.1), fee o payment, sonodpotro, nam o gothontontro poriborton, Foreign Donations (Voluntary Activities) Regulation Act 2016 o tar 2025-er songshodhoni, NGOAB system-er requirement (SRS) ebong admin panel"
+  }
+}

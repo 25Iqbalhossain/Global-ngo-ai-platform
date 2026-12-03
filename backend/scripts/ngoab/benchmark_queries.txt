@@ -1,0 +1,34 @@
+এনজিও নিবন্ধন ফি কত?
+registration fee koto?
+What is the VAT on the registration fee?
+এনজিও নিবন্ধনের জন্য কীভাবে আবেদন করব?
+FD-1 form kivabe puron korbo
+How do I log in to the NGOAB portal?
+password vule gechi ki korbo
+OTP ashche na, ki korbo
+FD-8 দিয়ে নিবন্ধন নবায়ন কিভাবে করব?
+nobayon er jonno ki ki lagbe
+What is FD-7 used for?
+FD-6 er dhap gulo bolo
+How do I upload attachments and what is the file size limit?
+সনদপত্র কোথা থেকে ডাউনলোড করব?
+duplicate certificate abedon kivabe korbo
+এনজিওর নাম পরিবর্তন কিভাবে করব?
+constitution change korte chai
+What documents are needed to appoint a foreign national (FD-9)?
+অনুসন্ধানী চিঠির উত্তর কিভাবে দেব?
+Super admin e dollar exchange rate kivabe set korbo
+Hello
+Who won the cricket match yesterday?
+registration certificate er meyad koto bochor?
+How long is a registration certificate valid under the Act?
+প্রশাসনিক ব্যয় সর্বোচ্চ কত শতাংশ?
+50 lokkho taka porjonto onudan nite ki bureau approval lagbe
+emergency relief e koto ghontar moddhe fund release hoy
+What is the Institutional Support Fund?
+GNCC te ke ke member thakbe
+What are the non-functional requirements of the system?
+system loading time koto second hobe
+duplicate certificate abedon er flow ki
+Reporting module e ki ki filter ache
+data migration e koyta file digitize hoyeche

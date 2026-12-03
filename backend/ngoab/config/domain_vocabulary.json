@@ -1,0 +1,3519 @@
+{
+  "org_name": "NGOAB",
+  "org_full_name": "NGO Affairs Bureau",
+  "org_full_name_bn": "এনজিও বিষয়ক ব্যুরো",
+  "portal_url": "https://e-service.ngoab.gov.bd",
+  "intent_terms": {
+    "fee_lookup": [
+      "fee",
+      "ফি",
+      "পেমেন্ট",
+      "payment",
+      "ভ্যাট",
+      "vat",
+      "টাকা"
+    ],
+    "form_lookup": [
+      "fd-1",
+      "fd-2",
+      "fd-6",
+      "fd-7",
+      "fd-8",
+      "fd-9",
+      "fd-9.1",
+      "ফরম",
+      "ফর্ম",
+      "form"
+    ],
+    "admin_lookup": [
+      "admin",
+      "অ্যাডমিন",
+      "dg",
+      "dir",
+      "ao",
+      "uda",
+      "ডেস্ক",
+      "desk",
+      "super"
+    ],
+    "status_lookup": [
+      "status",
+      "স্ট্যাটাস",
+      "ট্র্যাকিং",
+      "tracking",
+      "অবস্থা"
+    ],
+    "account_lookup": [
+      "login",
+      "লগইন",
+      "password",
+      "পাসওয়ার্ড",
+      "account",
+      "অ্যাকাউন্ট",
+      "otp",
+      "ওটিপি"
+    ]
+  },
+  "followup_markers": {
+    "english": [
+      "it",
+      "its",
+      "that",
+      "this",
+      "those",
+      "these",
+      "they",
+      "them",
+      "above",
+      "previous",
+      "same",
+      "also",
+      "more",
+      "another",
+      "next",
+      "then",
+      "again",
+      "before",
+      "after that"
+    ],
+    "bangla": [
+      "এটা",
+      "এটি",
+      "ওটা",
+      "ওটি",
+      "এর",
+      "তার",
+      "তাদের",
+      "ওই",
+      "ঐ",
+      "এই",
+      "তাহলে",
+      "আরও",
+      "আরো",
+      "পরের",
+      "আগের",
+      "এরপর",
+      "তারপর",
+      "আবার",
+      "ওটার",
+      "এটার"
+    ],
+    "banglish": [
+      "eta",
+      "ota",
+      "er",
+      "tar",
+      "tader",
+      "tahole",
+      "aro",
+      "aar",
+      "porer",
+      "ager",
+      "oi",
+      "ei",
+      "tarpor",
+      "abar",
+      "etar",
+      "otar",
+      "ota ki",
+      "eta ki"
+    ]
+  },
+  "glossary": [
+    {
+      "id": "ngo",
+      "en": [
+        "ngo",
+        "ngos",
+        "non governmental",
+        "organization",
+        "organisation",
+        "organizations"
+      ],
+      "roman": [
+        "engio",
+        "enjio",
+        "ngo er",
+        "songstha",
+        "shongstha",
+        "songsta"
+      ],
+      "bn": [
+        "এনজিও",
+        "সংস্থা",
+        "সংস্থার"
+      ],
+      "expand": "এনজিও সংস্থা NGO",
+      "expand_en": "NGO non-governmental organization",
+      "scope": true
+    },
+    {
+      "id": "ngoab",
+      "en": [
+        "ngoab",
+        "bureau",
+        "affairs",
+        "ngo affairs bureau"
+      ],
+      "roman": [
+        "byuro",
+        "buro",
+        "ngoab"
+      ],
+      "bn": [
+        "এনজিওএবি",
+        "ব্যুরো",
+        "এনজিও বিষয়ক ব্যুরো"
+      ],
+      "expand": "এনজিও বিষয়ক ব্যুরো NGOAB",
+      "expand_en": "NGO Affairs Bureau NGOAB",
+      "scope": true
+    },
+    {
+      "id": "portal",
+      "en": [
+        "portal",
+        "website",
+        "site",
+        "e-service",
+        "eservice",
+        "online service",
+        "system",
+        "solution",
+        "software"
+      ],
+      "roman": [
+        "portal",
+        "websaite",
+        "sait"
+      ],
+      "bn": [
+        "পোর্টাল",
+        "ওয়েবসাইট",
+        "সল্যুশন",
+        "সিস্টেম",
+        "অনলাইন সেবা"
+      ],
+      "expand": "পোর্টাল ওয়েবসাইট সল্যুশন অনলাইন e-service.ngoab.gov.bd",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "homepage",
+      "en": [
+        "home page",
+        "homepage",
+        "home",
+        "landing page"
+      ],
+      "roman": [
+        "home pej",
+        "hom pej"
+      ],
+      "bn": [
+        "হোম পেজ",
+        "হোমপেজ",
+        "হোম"
+      ],
+      "expand": "হোম পেজ হোমপেজ",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "language",
+      "en": [
+        "language",
+        "bangla",
+        "english",
+        "bengali"
+      ],
+      "roman": [
+        "bhasha",
+        "basha",
+        "bhasa"
+      ],
+      "bn": [
+        "ভাষা",
+        "ভাষার"
+      ],
+      "expand": "ভাষা পরিবর্তন Language ইংরেজি বাংলা",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "district",
+      "en": [
+        "district",
+        "districts",
+        "sdg",
+        "beneficiary",
+        "beneficiaries"
+      ],
+      "roman": [
+        "jela",
+        "zila",
+        "jila"
+      ],
+      "bn": [
+        "জেলা",
+        "জেলাভিত্তিক",
+        "উপকারভোগী"
+      ],
+      "expand": "জেলা ভিত্তিক তথ্য টেকসই উন্নয়ন লক্ষ্যমাত্রা উপকারভোগী",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "complaint",
+      "en": [
+        "complaint",
+        "complain",
+        "grievance"
+      ],
+      "roman": [
+        "obhijog",
+        "ovijog",
+        "abhijog",
+        "obhijug"
+      ],
+      "bn": [
+        "অভিযোগ"
+      ],
+      "expand": "অভিযোগ দাখিল complaint",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "notice",
+      "en": [
+        "notice",
+        "notices",
+        "announcement"
+      ],
+      "roman": [
+        "notish",
+        "nutish"
+      ],
+      "bn": [
+        "নোটিশ",
+        "বিজ্ঞপ্তি"
+      ],
+      "expand": "নোটিশ বিজ্ঞপ্তি",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "account",
+      "en": [
+        "account",
+        "accounts",
+        "sign up",
+        "signup",
+        "create account"
+      ],
+      "roman": [
+        "akaunt",
+        "account",
+        "ekaunt",
+        "akkaunt"
+      ],
+      "bn": [
+        "অ্যাকাউন্ট",
+        "একাউন্ট",
+        "অ্যাকাউন্টের"
+      ],
+      "expand": "নতুন অ্যাকাউন্ট একাউন্ট তৈরি নিবন্ধন করুন",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "login",
+      "en": [
+        "login",
+        "log in",
+        "signin",
+        "sign in",
+        "logging in",
+        "logged in"
+      ],
+      "roman": [
+        "login",
+        "lugin",
+        "log in",
+        "logeen"
+      ],
+      "bn": [
+        "লগইন",
+        "লগ ইন"
+      ],
+      "expand": "লগইন login এনজিও লগইন",
+      "expand_en": "login registration number password",
+      "scope": true
+    },
+    {
+      "id": "logout",
+      "en": [
+        "logout",
+        "log out",
+        "sign out",
+        "signout"
+      ],
+      "roman": [
+        "logout",
+        "log out"
+      ],
+      "bn": [
+        "লগআউট",
+        "লগ আউট"
+      ],
+      "expand": "লগআউট logout",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "password",
+      "en": [
+        "password",
+        "passwords",
+        "pass word",
+        "passcode"
+      ],
+      "roman": [
+        "pasword",
+        "passward",
+        "pasoard",
+        "pass"
+      ],
+      "bn": [
+        "পাসওয়ার্ড",
+        "পাসওয়ার্ডের",
+        "পাসওয়ার্ড"
+      ],
+      "expand": "পাসওয়ার্ড password",
+      "expand_en": "password reset new password registration number",
+      "scope": true
+    },
+    {
+      "id": "forgot_password",
+      "en": [
+        "forgot",
+        "forget",
+        "forgotten",
+        "lost password",
+        "reset",
+        "recover"
+      ],
+      "roman": [
+        "bhule",
+        "vule",
+        "bhule gechi",
+        "vule gechi",
+        "hariye",
+        "hariye gechi",
+        "reset",
+        "ricet"
+      ],
+      "bn": [
+        "ভুলে",
+        "রিসেট",
+        "ভুলে গেছি"
+      ],
+      "expand": "পাসওয়ার্ড রিসেট করুন পাসওয়ার্ড রিসেট ও নতুন লগইন প্রক্রিয়া",
+      "expand_en": "forgot password reset password email OTP",
+      "scope": true
+    },
+    {
+      "id": "email",
+      "en": [
+        "email",
+        "e-mail",
+        "mail",
+        "gmail",
+        "email address"
+      ],
+      "roman": [
+        "imel",
+        "email",
+        "emel",
+        "mail"
+      ],
+      "bn": [
+        "ইমেইল",
+        "ইমেল",
+        "ই-মেইল",
+        "মেইল"
+      ],
+      "expand": "ইমেইল email যাচাইকরণ মেইল",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "verification",
+      "en": [
+        "verify",
+        "verification",
+        "verified",
+        "verifying",
+        "validate",
+        "validation",
+        "confirm",
+        "confirmation"
+      ],
+      "roman": [
+        "jachai",
+        "jachhai",
+        "yachai",
+        "verification",
+        "verify",
+        "veryfy",
+        "verifai",
+        "bhelidesion"
+      ],
+      "bn": [
+        "যাচাই",
+        "যাচাইকরণ",
+        "ভেরিফিকেশন",
+        "ভেরিফাই"
+      ],
+      "expand": "যাচাইকরণ যাচাই ভেরিফিকেশন verification",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "otp",
+      "en": [
+        "otp",
+        "one time password",
+        "sms code"
+      ],
+      "roman": [
+        "otp",
+        "oti pi"
+      ],
+      "bn": [
+        "ওটিপি"
+      ],
+      "expand": "ওটিপি OTP মোবাইল নম্বরে প্রেরণ",
+      "expand_en": "OTP one time password verification code mobile",
+      "scope": true
+    },
+    {
+      "id": "captcha",
+      "en": [
+        "captcha",
+        "verification code",
+        "security code"
+      ],
+      "roman": [
+        "captcha",
+        "kyapcha",
+        "capcha"
+      ],
+      "bn": [
+        "ক্যাপচা",
+        "যাচাইকরণ কোড"
+      ],
+      "expand": "ক্যাপচা Captcha যাচাইকরণ কোড",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "registration_id",
+      "en": [
+        "registration id",
+        "registration number",
+        "reg number",
+        "reg no",
+        "registration no",
+        "registered number"
+      ],
+      "roman": [
+        "registration id",
+        "rejistration number",
+        "nibondhon number",
+        "nibondhon id"
+      ],
+      "bn": [
+        "রেজিস্ট্রেশন আইডি",
+        "নিবন্ধন নম্বর",
+        "নিবন্ধিত নম্বর",
+        "নিবন্ধন আইডি"
+      ],
+      "expand": "রেজিস্ট্রেশন আইডি নিবন্ধিত নম্বর নিবন্ধন নম্বর লগইন",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "dashboard",
+      "en": [
+        "dashboard",
+        "dash board",
+        "menu",
+        "navigation",
+        "profile"
+      ],
+      "roman": [
+        "dashboard",
+        "dasboard",
+        "dyashboard",
+        "profile",
+        "prophile"
+      ],
+      "bn": [
+        "ড্যাশবোর্ড",
+        "ড্যাশবোর্ডে",
+        "প্রোফাইল",
+        "মেনু"
+      ],
+      "expand": "ড্যাশবোর্ড dashboard মেনু প্রোফাইল",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "user_manual",
+      "en": [
+        "manual",
+        "guide",
+        "guideline",
+        "guidelines",
+        "instruction",
+        "instructions",
+        "user manual",
+        "tutorial",
+        "how to"
+      ],
+      "roman": [
+        "manual",
+        "guide",
+        "nirdeshika",
+        "nirdeshona",
+        "nirdesh"
+      ],
+      "bn": [
+        "নির্দেশিকা",
+        "নির্দেশনা",
+        "ব্যবহারের নির্দেশিকা",
+        "ম্যানুয়াল"
+      ],
+      "expand": "ব্যবহারের নির্দেশিকা নির্দেশনা",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "registration",
+      "en": [
+        "registration",
+        "register",
+        "registered",
+        "registering",
+        "reg",
+        "enroll",
+        "enrol",
+        "enrollment"
+      ],
+      "roman": [
+        "nibondhon",
+        "nibondhito",
+        "rejistration",
+        "registresion",
+        "registrasion",
+        "rejistar",
+        "nibondhon korbo",
+        "nibondhone"
+      ],
+      "bn": [
+        "নিবন্ধন",
+        "নিবন্ধিত",
+        "রেজিস্ট্রেশন",
+        "রেজিস্টার",
+        "নিবন্ধনের"
+      ],
+      "expand": "নিবন্ধন রেজিস্ট্রেশন FD-1 এনজিও নিবন্ধন",
+      "expand_en": "NGO registration application registration certificate FD-1",
+      "scope": true
+    },
+    {
+      "id": "fd1",
+      "en": [
+        "fd-1",
+        "fd1",
+        "fd 1"
+      ],
+      "roman": [
+        "fd1",
+        "fd 1"
+      ],
+      "bn": [
+        "এফডি-১",
+        "এফডি ১",
+        "এফডি১",
+        "FD-1"
+      ],
+      "expand": "FD-1 ফরম এফডি-১ নিবন্ধন আবেদন ফরম সংস্থার বিবরণ",
+      "expand_en": "FD-1 NGO registration application form general registration",
+      "scope": true
+    },
+    {
+      "id": "fd2",
+      "en": [
+        "fd-2",
+        "fd2",
+        "fd 2",
+        "undertaking",
+        "fund release",
+        "fund-release",
+        "release of fund",
+        "tohobil chhar"
+      ],
+      "roman": [
+        "fd2",
+        "fd 2",
+        "orthochhar",
+        "orthochar",
+        "ortho chhar",
+        "ortho char"
+      ],
+      "bn": [
+        "এফডি-২",
+        "এফডি ২",
+        "অঙ্গীকার",
+        "অর্থছাড়",
+        "অর্থ ছাড়"
+      ],
+      "expand": "FD-2 এফডি-২ অর্থছাড় আবেদন অঙ্গীকারের আবেদন ফর্ম",
+      "expand_en": "FD-2 fund release application undertaking",
+      "scope": true
+    },
+    {
+      "id": "fd6",
+      "en": [
+        "fd-6",
+        "fd6",
+        "fd 6",
+        "project proposal",
+        "project application",
+        "proposal"
+      ],
+      "roman": [
+        "fd6",
+        "fd 6",
+        "prokolper abedon",
+        "prostab",
+        "prostabona"
+      ],
+      "bn": [
+        "এফডি-৬",
+        "এফডি ৬",
+        "প্রকল্প প্রস্তাব",
+        "প্রস্তাবনা",
+        "প্রস্তাব"
+      ],
+      "expand": "FD-6 এফডি-৬ প্রকল্প প্রস্তাব ফরম প্রকল্প আবেদন",
+      "expand_en": "FD-6 project proposal single multiyear project",
+      "scope": true
+    },
+    {
+      "id": "fd7",
+      "en": [
+        "fd-7",
+        "fd7",
+        "fd 7",
+        "relief",
+        "disaster",
+        "emergency",
+        "emergency relief",
+        "flood"
+      ],
+      "roman": [
+        "fd7",
+        "fd 7",
+        "tran",
+        "joruri tran",
+        "durjog",
+        "dujog",
+        "borsha",
+        "bonna"
+      ],
+      "bn": [
+        "এফডি-৭",
+        "এফডি ৭",
+        "ত্রাণ",
+        "দুর্যোগ",
+        "জরুরি ত্রাণ",
+        "জরুরি"
+      ],
+      "expand": "FD-7 এফডি-৭ দুর্যোগকালীন জরুরি ত্রাণ সহায়তা কার্যক্রম প্রকল্প প্রস্তাব",
+      "expand_en": "FD-7 emergency relief project proposal short-term project",
+      "scope": true
+    },
+    {
+      "id": "fd8",
+      "en": [
+        "fd-8",
+        "fd8",
+        "fd 8",
+        "renewal",
+        "renew",
+        "renewing",
+        "re-registration"
+      ],
+      "roman": [
+        "fd8",
+        "fd 8",
+        "nobayon",
+        "nabayon",
+        "nobayan",
+        "nabayan",
+        "nobayoner",
+        "nobayan korbo"
+      ],
+      "bn": [
+        "এফডি-৮",
+        "এফডি ৮",
+        "নবায়ন",
+        "নবায়নের",
+        "নবায়ন করা"
+      ],
+      "expand": "FD-8 এফডি-৮ নিবন্ধন নবায়ন আবেদন ফরম নবায়নের আবেদন",
+      "expand_en": "FD-8 registration renewal NGO renew registration",
+      "scope": true
+    },
+    {
+      "id": "fd9",
+      "en": [
+        "fd-9",
+        "fd9",
+        "fd 9",
+        "appointment letter",
+        "foreign national",
+        "foreign nationals",
+        "work permit",
+        "attestation"
+      ],
+      "roman": [
+        "fd9",
+        "fd 9",
+        "niyogpotro",
+        "niyog potro",
+        "sotteyon",
+        "shotteyon",
+        "sotyayon",
+        "bideshi niyog",
+        "bideshi nagorik niyog",
+        "videshi niyog",
+        "bideshi niyogpotro"
+      ],
+      "bn": [
+        "এফডি-৯",
+        "এফডি ৯",
+        "নিয়োগপত্র",
+        "সত্যায়ন",
+        "বিদেশি নাগরিক",
+        "বিদেশী নাগরিক",
+        "বিদেশি নিয়োগ",
+        "বিদেশী নিয়োগ",
+        "বিদেশি নাগরিক নিয়োগ",
+        "বিদেশী নাগরিক নিয়োগ"
+      ],
+      "expand": "FD-9 এফডি-৯ বিদেশি নাগরিক নিয়োগপত্র সত্যায়ন ফরম",
+      "expand_en": "FD-9 attestation of foreign citizen appointment letter foreign national employment",
+      "scope": true
+    },
+    {
+      "id": "fd91",
+      "en": [
+        "fd-9.1",
+        "fd9.1",
+        "fd 9.1",
+        "fd-91"
+      ],
+      "roman": [
+        "fd9.1",
+        "fd 9.1"
+      ],
+      "bn": [
+        "এফডি-৯.১",
+        "এফডি ৯.১",
+        "এফডি ৯.১ ফরম"
+      ],
+      "expand": "FD-9.1 এফডি ৯.১ ফরম",
+      "expand_en": "FD-9.1 work permit foreign experts advisors officials volunteers",
+      "scope": true
+    },
+    {
+      "id": "form",
+      "en": [
+        "form",
+        "forms",
+        "application form",
+        "fillup",
+        "fill up",
+        "fill-up",
+        "fill"
+      ],
+      "roman": [
+        "form",
+        "porom",
+        "foram",
+        "fillup",
+        "fil ap",
+        "pura",
+        "puron",
+        "puron korbo",
+        "puroron"
+      ],
+      "bn": [
+        "ফরম",
+        "ফর্ম",
+        "ফরমের",
+        "ফর্মের",
+        "পূরণ",
+        "পূরণের"
+      ],
+      "expand": "ফরম ফর্ম পূরণ",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "application",
+      "en": [
+        "application",
+        "applications",
+        "apply",
+        "applying",
+        "applied",
+        "request"
+      ],
+      "roman": [
+        "abedon",
+        "aboden",
+        "abedan",
+        "abedon korbo",
+        "abedoner",
+        "abedone",
+        "apply",
+        "aplai"
+      ],
+      "bn": [
+        "আবেদন",
+        "আবেদনের",
+        "আবেদনপত্র"
+      ],
+      "expand": "আবেদন application আবেদনপত্র",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "step",
+      "en": [
+        "step",
+        "steps",
+        "stage",
+        "stages",
+        "phase",
+        "process",
+        "procedure",
+        "workflow",
+        "flow"
+      ],
+      "roman": [
+        "dhap",
+        "dhaap",
+        "dhapa",
+        "dhape",
+        "step",
+        "prokriya",
+        "procriya",
+        "poddhoti",
+        "poddhoti",
+        "podhhoti",
+        "poddoti"
+      ],
+      "bn": [
+        "ধাপ",
+        "ধাপে",
+        "ধাপসমূহ",
+        "প্রক্রিয়া",
+        "পদ্ধতি",
+        "ধাপে ধাপে"
+      ],
+      "expand": "ধাপ ধাপে ধাপে প্রক্রিয়া পদ্ধতি",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "org_details",
+      "en": [
+        "organization details",
+        "organisation details",
+        "org details",
+        "organization information",
+        "organisation information"
+      ],
+      "roman": [
+        "songsthar bibaron",
+        "songstha bibaron",
+        "sangsthar bibaron"
+      ],
+      "bn": [
+        "সংস্থার বিবরণ",
+        "সংস্থার তথ্য",
+        "বিবরণ"
+      ],
+      "expand": "সংস্থার বিবরণ সংস্থার তথ্য নাম ঠিকানা",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "activity_area",
+      "en": [
+        "activity area",
+        "area of activity",
+        "working area",
+        "field of work",
+        "project area",
+        "sector"
+      ],
+      "roman": [
+        "karjokrom",
+        "karjokromer khetro",
+        "kajer khetro",
+        "projokto elaka",
+        "prokolpo elaka"
+      ],
+      "bn": [
+        "কার্যক্রমের ক্ষেত্র",
+        "প্রস্তাবিত কার্যক্রমের ক্ষেত্র",
+        "প্রকল্প এলাকা",
+        "কার্যক্রম"
+      ],
+      "expand": "প্রস্তাবিত কার্যক্রমের ক্ষেত্র প্রকল্প এলাকা কার্যক্রম",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "officer",
+      "en": [
+        "officer",
+        "officers",
+        "official",
+        "officials",
+        "staff",
+        "employee",
+        "employees"
+      ],
+      "roman": [
+        "kormokorta",
+        "kormokortar",
+        "kormokortader",
+        "kormi",
+        "karmakarta"
+      ],
+      "bn": [
+        "কর্মকর্তা",
+        "কর্মকর্তাদের",
+        "কর্মকর্তার",
+        "কর্মী"
+      ],
+      "expand": "কর্মকর্তা কর্মকর্তাদের বিস্তারিত তথ্য ধাপ ৩",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "executive_committee",
+      "en": [
+        "executive committee",
+        "committee",
+        "executive",
+        "ec",
+        "member",
+        "members",
+        "general body"
+      ],
+      "roman": [
+        "nirbahi committee",
+        "nirbahi kamiti",
+        "nirbahi",
+        "committee",
+        "kamiti",
+        "komiti",
+        "sodosso",
+        "shodosso"
+      ],
+      "bn": [
+        "নির্বাহী কমিটি",
+        "নির্বাহী",
+        "কমিটি",
+        "সদস্য",
+        "সদস্যদের",
+        "পরিচালনা কমিটি"
+      ],
+      "expand": "নির্বাহী কমিটি সদস্য নির্বাহী কমিটির বিস্তারিত তথ্য",
+      "expand_en": "executive committee approval members list",
+      "scope": true
+    },
+    {
+      "id": "org_head",
+      "en": [
+        "head of organization",
+        "organization head",
+        "organisation head",
+        "ngo head",
+        "chief executive",
+        "head"
+      ],
+      "roman": [
+        "songstha prodhan",
+        "sangstha prodhan",
+        "prodhan",
+        "songsthar prodhan"
+      ],
+      "bn": [
+        "সংস্থা প্রধান",
+        "সংস্থা প্রধানের",
+        "প্রধান"
+      ],
+      "expand": "সংস্থা প্রধানের তথ্য সংস্থা প্রধান",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "other_info",
+      "en": [
+        "other information",
+        "other info",
+        "additional information",
+        "others"
+      ],
+      "roman": [
+        "onnanno tottho",
+        "onnyanno tottho",
+        "annanya tathya"
+      ],
+      "bn": [
+        "অন্যান্য তথ্য"
+      ],
+      "expand": "অন্যান্য তথ্য ধাপ ৫",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "attachment",
+      "en": [
+        "attachment",
+        "attachments",
+        "attach",
+        "upload",
+        "uploading",
+        "uploaded",
+        "file",
+        "files",
+        "supporting documents",
+        "supporting document"
+      ],
+      "roman": [
+        "songjukti",
+        "sonjukti",
+        "sangjukti",
+        "songjukto",
+        "songjukti",
+        "upload",
+        "aplod",
+        "apload",
+        "attach"
+      ],
+      "bn": [
+        "সংযুক্তি",
+        "সংযুক্ত",
+        "আপলোড",
+        "সংযুক্তির"
+      ],
+      "expand": "সংযুক্তি attachment আপলোড সহায়ক নথি Supporting Documents ধাপ ৬",
+      "expand_en": "attachments upload documents file size PDF image",
+      "scope": true
+    },
+    {
+      "id": "document",
+      "en": [
+        "document",
+        "documents",
+        "paper",
+        "papers",
+        "docs",
+        "paperwork",
+        "requirement",
+        "requirements",
+        "required documents"
+      ],
+      "roman": [
+        "dolil",
+        "dolilpotro",
+        "kagoj",
+        "kagojpotro",
+        "kagoj potro",
+        "document",
+        "dokument",
+        "nothi",
+        "nothipotro"
+      ],
+      "bn": [
+        "ডকুমেন্ট",
+        "ডকুমেন্টসমূহ",
+        "নথি",
+        "নথিপত্র",
+        "কাগজপত্র",
+        "দলিল"
+      ],
+      "expand": "ডকুমেন্ট নথিপত্র কাগজপত্র প্রয়োজনীয় কাগজপত্র সংযুক্তি",
+      "expand_en": "documents required documents supporting documents",
+      "scope": true
+    },
+    {
+      "id": "file_format",
+      "en": [
+        "size",
+        "format",
+        "pdf",
+        "image",
+        "jpg",
+        "jpeg",
+        "png",
+        "mb",
+        "megabyte",
+        "file size",
+        "file format"
+      ],
+      "roman": [
+        "size",
+        "format",
+        "saij",
+        "saiz"
+      ],
+      "bn": [
+        "সাইজ",
+        "ফরম্যাট",
+        "ফরমেট",
+        "ফরম্যাটে"
+      ],
+      "expand": "PDF Image ফরম্যাট সর্বোচ্চ ৫ MB আপলোড",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "checklist",
+      "en": [
+        "checklist",
+        "check list",
+        "final verification"
+      ],
+      "roman": [
+        "checklist",
+        "chekliste"
+      ],
+      "bn": [
+        "চেকলিস্ট",
+        "চূড়ান্ত যাচাইকরণ"
+      ],
+      "expand": "চূড়ান্ত যাচাইকরণ চেকলিস্ট Checklist",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "preview",
+      "en": [
+        "preview",
+        "view application"
+      ],
+      "roman": [
+        "preview",
+        "priview",
+        "previu",
+        "privew"
+      ],
+      "bn": [
+        "প্রিভিউ",
+        "পর্যালোচনা"
+      ],
+      "expand": "প্রিভিউ Preview চূড়ান্ত দাখিল",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "submit",
+      "en": [
+        "submit",
+        "submission",
+        "submitting",
+        "submitted",
+        "final submit",
+        "send"
+      ],
+      "roman": [
+        "joma",
+        "jama",
+        "dakhil",
+        "daakhil",
+        "submit",
+        "sabmit",
+        "joma dewa",
+        "joma dibo",
+        "dakhil korbo"
+      ],
+      "bn": [
+        "জমা",
+        "দাখিল",
+        "জমা দিন",
+        "জমা দেওয়া",
+        "চূড়ান্ত দাখিল"
+      ],
+      "expand": "জমা দিন দাখিল চূড়ান্ত দাখিল জমা করুন",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "declaration",
+      "en": [
+        "declaration",
+        "declare",
+        "agree",
+        "consent"
+      ],
+      "roman": [
+        "ghoshona",
+        "goshona",
+        "ghosona"
+      ],
+      "bn": [
+        "ঘোষণা",
+        "ঘোষণাপত্র"
+      ],
+      "expand": "ঘোষণা Declaration চেকবক্স",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "edit",
+      "en": [
+        "edit",
+        "editing",
+        "modify",
+        "update",
+        "correct",
+        "correction",
+        "change"
+      ],
+      "roman": [
+        "edit",
+        "edit korbo",
+        "sompadona",
+        "shompadona",
+        "songshodhon",
+        "songsodhon",
+        "poriborton",
+        "poribarton",
+        "bodlano",
+        "bodlabo"
+      ],
+      "bn": [
+        "সম্পাদনা",
+        "সংশোধন",
+        "পরিবর্তন",
+        "এডিট"
+      ],
+      "expand": "সম্পাদনা সংশোধন এডিট",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "delete",
+      "en": [
+        "delete",
+        "remove",
+        "removing",
+        "erase"
+      ],
+      "roman": [
+        "delete",
+        "muche",
+        "muchbo",
+        "mucha",
+        "muchhe",
+        "muche felbo"
+      ],
+      "bn": [
+        "মুছে",
+        "মুছে ফেলা",
+        "ডিলিট",
+        "অপসারণ"
+      ],
+      "expand": "মুছে ফেলা ডিলিট অপসারণ",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "add_member",
+      "en": [
+        "add",
+        "adding",
+        "add new",
+        "new member"
+      ],
+      "roman": [
+        "add",
+        "jog",
+        "jug",
+        "jukto",
+        "jog korbo"
+      ],
+      "bn": [
+        "যোগ",
+        "যোগ করুন",
+        "যুক্ত",
+        "সংযোজন"
+      ],
+      "expand": "যোগ করুন যুক্ত সংযোজন",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "excel",
+      "en": [
+        "excel",
+        "xlsx",
+        "spreadsheet",
+        "sample file",
+        "template",
+        "bulk"
+      ],
+      "roman": [
+        "excel",
+        "eksel"
+      ],
+      "bn": [
+        "এক্সেল",
+        "এক্সেল ফাইল"
+      ],
+      "expand": "এক্সেল ফাইলের মাধ্যমে তথ্য আপলোড excel",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "fee",
+      "en": [
+        "fee",
+        "fees",
+        "charge",
+        "charges",
+        "cost",
+        "price",
+        "amount",
+        "how much",
+        "tariff"
+      ],
+      "roman": [
+        "fi",
+        "fee",
+        "fees",
+        "chorge",
+        "charge",
+        "dam",
+        "khoroch",
+        "kharoch"
+      ],
+      "bn": [
+        "ফি",
+        "ফী",
+        "খরচ",
+        "চার্জ",
+        "টাকা",
+        "ফির"
+      ],
+      "expand": "নিবন্ধন ফি ভ্যাট মোট পেমেন্ট টাকা ফি",
+      "expand_en": "fee registration fee VAT payment amount Taka",
+      "scope": true
+    },
+    {
+      "id": "payment",
+      "en": [
+        "payment",
+        "pay",
+        "paid",
+        "paying",
+        "pay online",
+        "online payment",
+        "transaction",
+        "gateway",
+        "payment gateway"
+      ],
+      "roman": [
+        "payment",
+        "pement",
+        "paymant",
+        "poriccod",
+        "porishodh",
+        "porisod",
+        "pariccod",
+        "poriccheda",
+        "pay korbo",
+        "pay kora",
+        "poricchod",
+        "poriccoder"
+      ],
+      "bn": [
+        "পেমেন্ট",
+        "পরিশোধ",
+        "পরিশোধের",
+        "ফি পরিশোধ"
+      ],
+      "expand": "পেমেন্ট পরিশোধ নিবন্ধন ফি পরিশোধ Payment সোনালী ব্যাংক",
+      "expand_en": "payment pay fee online payment Sonali Bank payment gateway invoice challan",
+      "scope": true
+    },
+    {
+      "id": "vat",
+      "en": [
+        "vat",
+        "tax",
+        "taxes"
+      ],
+      "roman": [
+        "vat",
+        "bhat",
+        "ver",
+        "tax"
+      ],
+      "bn": [
+        "ভ্যাট",
+        "কর"
+      ],
+      "expand": "১৫% ভ্যাট ভ্যাট মোট পেমেন্ট",
+      "expand_en": "15% VAT total payment",
+      "scope": true
+    },
+    {
+      "id": "taka",
+      "en": [
+        "taka",
+        "bdt",
+        "tk",
+        "currency",
+        "money"
+      ],
+      "roman": [
+        "taka",
+        "tk",
+        "tk."
+      ],
+      "bn": [
+        "টাকা"
+      ],
+      "expand": "টাকা ফি পেমেন্ট",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "sonali",
+      "en": [
+        "sonali",
+        "sonali bank",
+        "sonali pay",
+        "sonalipay",
+        "sonali bank payment gateway"
+      ],
+      "roman": [
+        "sonali",
+        "shonali",
+        "sonali bank"
+      ],
+      "bn": [
+        "সোনালী",
+        "সোনালী ব্যাংক",
+        "সোনালি পে"
+      ],
+      "expand": "সোনালী ব্যাংক পেমেন্ট গেটওয়ে সোনালি পে",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "bkash",
+      "en": [
+        "bkash",
+        "nagad",
+        "rocket",
+        "mobile banking",
+        "mobile payment",
+        "card",
+        "debit card",
+        "credit card",
+        "internet banking"
+      ],
+      "roman": [
+        "bkash",
+        "bikash",
+        "nagad",
+        "rocket",
+        "mobile banking"
+      ],
+      "bn": [
+        "বিকাশ",
+        "মোবাইল ব্যাংকিং",
+        "কার্ড",
+        "ইন্টারনেট ব্যাংকিং"
+      ],
+      "expand": "বিকাশ bKash মোবাইল ব্যাংকিং ইন্টারনেট ব্যাংকিং কার্ড পেমেন্ট পদ্ধতি",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "challan",
+      "en": [
+        "challan",
+        "chalan",
+        "invoice",
+        "receipt",
+        "voucher",
+        "bank reference",
+        "invoice number"
+      ],
+      "roman": [
+        "challan",
+        "chalan",
+        "cholan",
+        "roshid",
+        "rosid",
+        "invoice"
+      ],
+      "bn": [
+        "চালান",
+        "রসিদ",
+        "চালান রসিদ",
+        "চালান নম্বর"
+      ],
+      "expand": "চালান নম্বর চালান রসিদ ম্যানুয়াল পেমেন্ট Invoice Number",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "manual_payment",
+      "en": [
+        "manual payment",
+        "manual",
+        "offline payment"
+      ],
+      "roman": [
+        "manual payment",
+        "manual pement"
+      ],
+      "bn": [
+        "ম্যানুয়াল পেমেন্ট"
+      ],
+      "expand": "ম্যানুয়াল পেমেন্ট প্রক্রিয়া চালান নম্বর চালানের তারিখ",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "status",
+      "en": [
+        "status",
+        "progress",
+        "state",
+        "result"
+      ],
+      "roman": [
+        "obostha",
+        "ovostha",
+        "abostha",
+        "obosta",
+        "status",
+        "stetas",
+        "stats"
+      ],
+      "bn": [
+        "স্ট্যাটাস",
+        "অবস্থা",
+        "অগ্রগতি"
+      ],
+      "expand": "আবেদনের স্ট্যাটাস অবস্থা অগ্রগতি প্রক্রিয়াধীন",
+      "expand_en": "application status tracking progress",
+      "scope": true
+    },
+    {
+      "id": "tracking",
+      "en": [
+        "track",
+        "tracking",
+        "trace",
+        "follow up",
+        "tracking number",
+        "tracking no"
+      ],
+      "roman": [
+        "track",
+        "traking",
+        "trakin",
+        "trakking",
+        "trak"
+      ],
+      "bn": [
+        "ট্র্যাকিং",
+        "ট্র্যাক",
+        "অনুসরণ",
+        "ট্র্যাকিং নম্বর"
+      ],
+      "expand": "ট্র্যাকিং নম্বর আবেদন ট্র্যাকিং অনুসরণ",
+      "expand_en": "application tracking status notification",
+      "scope": true
+    },
+    {
+      "id": "approved",
+      "en": [
+        "approved",
+        "approve",
+        "approval",
+        "accepted",
+        "granted"
+      ],
+      "roman": [
+        "onumodon",
+        "onumodito",
+        "anumodon",
+        "anumodito",
+        "approve",
+        "aproved"
+      ],
+      "bn": [
+        "অনুমোদন",
+        "অনুমোদিত",
+        "অনুমোদনের"
+      ],
+      "expand": "অনুমোদিত অনুমোদন Approved",
+      "expand_en": "approved approval",
+      "scope": true
+    },
+    {
+      "id": "rejected",
+      "en": [
+        "rejected",
+        "reject",
+        "rejection",
+        "declined",
+        "denied"
+      ],
+      "roman": [
+        "namonjur",
+        "namanjur",
+        "namonzur",
+        "reject",
+        "rijekt"
+      ],
+      "bn": [
+        "নামঞ্জুর",
+        "বাতিল"
+      ],
+      "expand": "নামঞ্জুর Rejected",
+      "expand_en": "rejected returned",
+      "scope": true
+    },
+    {
+      "id": "inquiry",
+      "en": [
+        "inquiry",
+        "enquiry",
+        "inquiry letter",
+        "inquiry note",
+        "query note",
+        "clarification",
+        "investigation note"
+      ],
+      "roman": [
+        "onushondhani",
+        "onusandhani",
+        "anusandhani",
+        "onusondhani",
+        "onushondhan",
+        "chithi",
+        "chiti",
+        "enquiry"
+      ],
+      "bn": [
+        "অনুসন্ধানী",
+        "অনুসন্ধানী নোট",
+        "অনুসন্ধানী চিঠি",
+        "চিঠি",
+        "অনুসন্ধান"
+      ],
+      "expand": "অনুসন্ধানী নোট অনুসন্ধানী চিঠি Inquiry Letter চিঠির উত্তর",
+      "expand_en": "inquiry note inquiry letter reply",
+      "scope": true
+    },
+    {
+      "id": "certificate",
+      "en": [
+        "certificate",
+        "certificates",
+        "certificat",
+        "registration certificate",
+        "cert"
+      ],
+      "roman": [
+        "sonod",
+        "sonodpotro",
+        "sanad",
+        "sonod potro",
+        "sonoder",
+        "certificate",
+        "certificat",
+        "sartifiket"
+      ],
+      "bn": [
+        "সনদ",
+        "সনদপত্র",
+        "সার্টিফিকেট",
+        "সনদপত্রের"
+      ],
+      "expand": "সনদপত্র সনদ সার্টিফিকেট Certificate সনদপত্র দেখুন ও প্রিন্ট করুন",
+      "expand_en": "registration certificate download print certificate",
+      "scope": true
+    },
+    {
+      "id": "duplicate_certificate",
+      "en": [
+        "duplicate certificate",
+        "duplicate",
+        "lost certificate",
+        "copy of certificate"
+      ],
+      "roman": [
+        "duplicate",
+        "duplicate sonod",
+        "duplicate certificate",
+        "dupliket",
+        "haraiye",
+        "hariye felsi"
+      ],
+      "bn": [
+        "ডুপ্লিকেট",
+        "ডুপ্লিকেট সনদপত্র",
+        "ডুপ্লিকেট সনদ"
+      ],
+      "expand": "ডুপ্লিকেট সনদপত্রের জন্য আবেদন ডুপ্লিকেট সনদ",
+      "expand_en": "duplicate certificate lost damaged stolen fee",
+      "scope": true
+    },
+    {
+      "id": "print",
+      "en": [
+        "print",
+        "printing",
+        "download",
+        "downloading",
+        "pdf download"
+      ],
+      "roman": [
+        "print",
+        "download",
+        "dounlod",
+        "daunlod",
+        "printout"
+      ],
+      "bn": [
+        "প্রিন্ট",
+        "ডাউনলোড"
+      ],
+      "expand": "প্রিন্ট ডাউনলোড সনদপত্র দেখুন ও প্রিন্ট করুন",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "name_change",
+      "en": [
+        "name change",
+        "change name",
+        "rename",
+        "change of name"
+      ],
+      "roman": [
+        "nam poriborton",
+        "naam poriborton",
+        "name change",
+        "nam bodlano",
+        "nam change",
+        "naam bodol"
+      ],
+      "bn": [
+        "নাম পরিবর্তন",
+        "নামের পরিবর্তন",
+        "এনজিওর নাম পরিবর্তন"
+      ],
+      "expand": "এনজিওর নাম পরিবর্তন নাম পরিবর্তনের আবেদন",
+      "expand_en": "NGO name change application",
+      "scope": true
+    },
+    {
+      "id": "constitution",
+      "en": [
+        "constitution",
+        "bylaws",
+        "by-laws",
+        "memorandum",
+        "amendment"
+      ],
+      "roman": [
+        "gothontontro",
+        "gothon tontro",
+        "gothontantro",
+        "gothon tantro",
+        "gothontontro poriborton"
+      ],
+      "bn": [
+        "গঠনতন্ত্র",
+        "গঠনতন্ত্র পরিবর্তন",
+        "গঠনতন্ত্রের"
+      ],
+      "expand": "গঠনতন্ত্র পরিবর্তন অনুমোদন গঠনতন্ত্র পরিবর্তন/অনুমোদন",
+      "expand_en": "constitution amendment constitution change",
+      "scope": true
+    },
+    {
+      "id": "other_applications",
+      "en": [
+        "other applications",
+        "other application",
+        "other services",
+        "miscellaneous"
+      ],
+      "roman": [
+        "onnanno abedon",
+        "onyanno abedon",
+        "annanya abedon"
+      ],
+      "bn": [
+        "অন্যান্য আবেদন"
+      ],
+      "expand": "অন্যান্য আবেদন Other Applications",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "bank_account",
+      "en": [
+        "bank account",
+        "bank",
+        "banking",
+        "account number",
+        "bank information",
+        "bank details",
+        "bank info"
+      ],
+      "roman": [
+        "bank hisab",
+        "bank account",
+        "bank er hisab",
+        "bank akaunt",
+        "bank"
+      ],
+      "bn": [
+        "ব্যাংক",
+        "ব্যাংক হিসাব",
+        "ব্যাংক একাউন্ট",
+        "ব্যাংক অ্যাকাউন্ট"
+      ],
+      "expand": "ব্যাংক একাউন্ট তথ্য ব্যাংক হিসাব সংক্রান্ত তথ্য",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "project",
+      "en": [
+        "project",
+        "projects",
+        "programme",
+        "program",
+        "proposal"
+      ],
+      "roman": [
+        "prokolpo",
+        "prokalpo",
+        "project",
+        "projekt",
+        "prokolper"
+      ],
+      "bn": [
+        "প্রকল্প",
+        "প্রকল্পের",
+        "প্রকল্পে"
+      ],
+      "expand": "প্রকল্প project প্রকল্প প্রস্তাব",
+      "expand_en": "project proposal approved project",
+      "scope": true
+    },
+    {
+      "id": "donor",
+      "en": [
+        "donor",
+        "donors",
+        "donation",
+        "grant",
+        "funding",
+        "fund",
+        "foreign donation",
+        "foreign fund",
+        "foreign grant"
+      ],
+      "roman": [
+        "data",
+        "data songstha",
+        "dan",
+        "onudan",
+        "anudan",
+        "onudan",
+        "bideshi onudan",
+        "fund"
+      ],
+      "bn": [
+        "দাতা",
+        "দাতা সংস্থা",
+        "অনুদান",
+        "বৈদেশিক অনুদান",
+        "তহবিল"
+      ],
+      "expand": "দাতা সংস্থা অনুদান বৈদেশিক অনুদান তহবিল",
+      "expand_en": "donor agency foreign donation grant",
+      "scope": true
+    },
+    {
+      "id": "budget",
+      "en": [
+        "budget",
+        "cost estimate",
+        "expense",
+        "expenses",
+        "estimated cost",
+        "expenditure"
+      ],
+      "roman": [
+        "budget",
+        "bajet",
+        "boy",
+        "bay",
+        "khoroch",
+        "bayer"
+      ],
+      "bn": [
+        "ব্যয়",
+        "প্রাক্কলিত ব্যয়",
+        "বাজেট"
+      ],
+      "expand": "প্রাক্কলিত ব্যয় ব্যয় দাতা সংস্থার তথ্য",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "sdg",
+      "en": [
+        "sdg",
+        "sustainable development",
+        "sdgs"
+      ],
+      "roman": [
+        "esdji",
+        "sdg"
+      ],
+      "bn": [
+        "এসডিজি",
+        "টেকসই উন্নয়ন",
+        "টেকসই উন্নয়ন অভীষ্ট"
+      ],
+      "expand": "টেকসই উন্নয়ন অভীষ্ট এসডিজি SDG",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "foreign",
+      "en": [
+        "foreign",
+        "foreigner",
+        "foreigners",
+        "expatriate",
+        "international",
+        "overseas",
+        "abroad"
+      ],
+      "roman": [
+        "bideshi",
+        "bidesh",
+        "bideshi nagorik",
+        "bideshe",
+        "bidesi",
+        "foren",
+        "foreign"
+      ],
+      "bn": [
+        "বিদেশি",
+        "বিদেশী",
+        "বিদেশ",
+        "বিদেশি নাগরিক"
+      ],
+      "expand": "বিদেশি বিদেশী foreign",
+      "expand_en": "foreign national foreign donation",
+      "scope": true
+    },
+    {
+      "id": "bangladeshi",
+      "en": [
+        "bangladeshi",
+        "local",
+        "domestic"
+      ],
+      "roman": [
+        "bangladeshi",
+        "deshi",
+        "desi",
+        "bangladeshi ngo",
+        "deshio",
+        "deshiyo"
+      ],
+      "bn": [
+        "বাংলাদেশি",
+        "বাংলাদেশী",
+        "দেশি",
+        "দেশী",
+        "দেশীয়",
+        "স্থানীয়"
+      ],
+      "expand": "বাংলাদেশি বাংলাদেশী দেশী এনজিও",
+      "expand_en": "",
+      "scope": true,
+      "word_start": true
+    },
+    {
+      "id": "ingo",
+      "en": [
+        "ingo",
+        "ingos",
+        "i ngo",
+        "international ngo",
+        "international ngos",
+        "international non governmental"
+      ],
+      "roman": [
+        "ingo",
+        "i ngo",
+        "aai engio",
+        "ai engio",
+        "aaingo"
+      ],
+      "bn": [
+        "আইএনজিও",
+        "আই এনজিও",
+        "আন্তর্জাতিক এনজিও"
+      ],
+      "expand": "বিদেশি এনজিও foreign NGO foreign-aided NGO",
+      "expand_en": "foreign NGO foreign-aided NGO international NGO INGO",
+      "scope": true
+    },
+    {
+      "id": "foreign_ngo",
+      "en": [
+        "foreign ngo",
+        "foreign ngos",
+        "foreign aided ngo",
+        "foreign-aided ngo",
+        "foreign non governmental"
+      ],
+      "roman": [
+        "bideshi ngo",
+        "bideshi engio",
+        "bideshi enjio",
+        "bideshi songstha",
+        "bideshi shongstha",
+        "videshi ngo",
+        "bidesi ngo"
+      ],
+      "bn": [
+        "বিদেশি এনজিও",
+        "বিদেশী এনজিও",
+        "বিদেশি সংস্থা",
+        "বিদেশী সংস্থা"
+      ],
+      "expand": "বিদেশি এনজিও বিদেশি সংস্থা",
+      "expand_en": "foreign NGO foreign non-governmental organization",
+      "scope": true
+    },
+    {
+      "id": "local_ngo",
+      "en": [
+        "local ngo",
+        "local ngos",
+        "bangladeshi ngo",
+        "bangladeshi ngos",
+        "domestic ngo",
+        "national ngo"
+      ],
+      "roman": [
+        "deshi ngo",
+        "desi ngo",
+        "deshiyo ngo",
+        "deshi engio",
+        "deshi songstha",
+        "deshi shongstha",
+        "bangladeshi ngo"
+      ],
+      "bn": [
+        "দেশি এনজিও",
+        "দেশী এনজিও",
+        "দেশীয় এনজিও",
+        "স্থানীয় এনজিও",
+        "বাংলাদেশি এনজিও",
+        "বাংলাদেশী এনজিও",
+        "দেশি সংস্থা",
+        "দেশী সংস্থা"
+      ],
+      "expand": "দেশি এনজিও বাংলাদেশি এনজিও স্থানীয় এনজিও",
+      "expand_en": "local NGO Bangladeshi NGO domestic NGO",
+      "scope": true,
+      "word_start": true
+    },
+    {
+      "id": "nid",
+      "en": [
+        "nid",
+        "national id",
+        "national identity",
+        "passport",
+        "id card",
+        "identity"
+      ],
+      "roman": [
+        "nid",
+        "enaiDi",
+        "porichoypotro",
+        "porichoy potro",
+        "passport",
+        "pasport"
+      ],
+      "bn": [
+        "জাতীয় পরিচয়পত্র",
+        "এনআইডি",
+        "পাসপোর্ট",
+        "পরিচয়পত্র"
+      ],
+      "expand": "জাতীয় পরিচয়পত্র NID পাসপোর্ট নম্বর",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "mobile",
+      "en": [
+        "mobile",
+        "phone",
+        "telephone",
+        "contact",
+        "contact number",
+        "cell"
+      ],
+      "roman": [
+        "mobile",
+        "phone",
+        "fon",
+        "mobail",
+        "number",
+        "nombor",
+        "yogayog",
+        "jogajog"
+      ],
+      "bn": [
+        "মোবাইল",
+        "ফোন",
+        "টেলিফোন",
+        "যোগাযোগ"
+      ],
+      "expand": "মোবাইল নম্বর টেলিফোন নম্বর যোগাযোগ",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "audit",
+      "en": [
+        "audit",
+        "auditor",
+        "audit report"
+      ],
+      "roman": [
+        "audit",
+        "odit",
+        "nirikkha",
+        "nirikha"
+      ],
+      "bn": [
+        "অডিট",
+        "নিরীক্ষা"
+      ],
+      "expand": "অডিট রিপোর্ট নিরীক্ষা",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "signature",
+      "en": [
+        "signature",
+        "digital signature",
+        "seal",
+        "digital seal",
+        "sign"
+      ],
+      "roman": [
+        "sakkhor",
+        "shakkhor",
+        "signature",
+        "sil",
+        "seal"
+      ],
+      "bn": [
+        "স্বাক্ষর",
+        "ডিজিটাল স্বাক্ষর",
+        "ডিজিটাল সিল",
+        "সিল"
+      ],
+      "expand": "ডিজিটাল স্বাক্ষর ডিজিটাল সিল স্বাক্ষর",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "mandatory",
+      "en": [
+        "mandatory",
+        "required",
+        "compulsory",
+        "must",
+        "necessary",
+        "optional",
+        "skip",
+        "without"
+      ],
+      "roman": [
+        "lagbe",
+        "lage",
+        "proyojon",
+        "projojon",
+        "joruri",
+        "baddhotamulok",
+        "badhyotamulok",
+        "bandhotamulok",
+        "obboshyo",
+        "abosshoi",
+        "chara",
+        "charao"
+      ],
+      "bn": [
+        "বাধ্যতামূলক",
+        "আবশ্যিক",
+        "প্রয়োজন",
+        "প্রয়োজনীয়",
+        "আবশ্যক",
+        "ছাড়া"
+      ],
+      "expand": "বাধ্যতামূলক আবশ্যিক প্রয়োজনীয়",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "time_limit",
+      "en": [
+        "deadline",
+        "duration",
+        "validity",
+        "valid",
+        "expire",
+        "expiry",
+        "how long",
+        "days",
+        "time"
+      ],
+      "roman": [
+        "somoy",
+        "shomoy",
+        "meyad",
+        "meead",
+        "kotodin",
+        "koto din",
+        "kotodiner",
+        "dine"
+      ],
+      "bn": [
+        "সময়",
+        "মেয়াদ",
+        "দিন",
+        "দিনের মধ্যে",
+        "সময়সীমা"
+      ],
+      "expand": "সময় মেয়াদ দিনের মধ্যে",
+      "expand_en": "",
+      "scope": false
+    },
+    {
+      "id": "admin_panel",
+      "en": [
+        "admin",
+        "admin panel",
+        "administrator",
+        "back office",
+        "backoffice",
+        "ngoab user",
+        "ngoab staff"
+      ],
+      "roman": [
+        "admin",
+        "edmin",
+        "admin panel"
+      ],
+      "bn": [
+        "অ্যাডমিন",
+        "অ্যাডমিন প্যানেল",
+        "এডমিন"
+      ],
+      "expand": "অ্যাডমিন প্যানেল ব্যবহারের নির্দেশিকা",
+      "expand_en": "admin panel NGOAB officials DG Director AD AO UDA",
+      "scope": true
+    },
+    {
+      "id": "super_admin",
+      "en": [
+        "super admin",
+        "superadmin",
+        "super administrator"
+      ],
+      "roman": [
+        "super admin",
+        "supar admin"
+      ],
+      "bn": [
+        "সুপার অ্যাডমিন",
+        "সুপার এডমিন"
+      ],
+      "expand": "সুপার অ্যাডমিন প্যানেল Super Admin",
+      "expand_en": "Super Admin portal system configuration",
+      "scope": true
+    },
+    {
+      "id": "desks",
+      "en": [
+        "dg",
+        "director general",
+        "director",
+        "dir",
+        "ad",
+        "assistant director",
+        "ao",
+        "assignment officer",
+        "uda",
+        "upper divisional assistant",
+        "desk",
+        "desks",
+        "forward",
+        "forwarding",
+        "forwarded"
+      ],
+      "roman": [
+        "dg",
+        "mohaporichalok",
+        "mohaporichok",
+        "porichalok",
+        "director",
+        "forward",
+        "forwad",
+        "forowad",
+        "desk",
+        "desk er",
+        "forward korbo"
+      ],
+      "bn": [
+        "মহাপরিচালক",
+        "পরিচালক",
+        "ডেস্ক",
+        "ফরওয়ার্ড",
+        "ডিজি",
+        "সহকারী পরিচালক"
+      ],
+      "expand": "DG DIR AD AO UDA ডেস্ক ফরওয়ার্ড ডেস্ক কাঠামো",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "ministry",
+      "en": [
+        "ministry",
+        "ministries",
+        "ministry note",
+        "recommendation note",
+        "recommendation"
+      ],
+      "roman": [
+        "montronaloy",
+        "mantranaloy",
+        "montrolay",
+        "mantronaloy",
+        "supharish",
+        "shuparish",
+        "sufarish"
+      ],
+      "bn": [
+        "মন্ত্রণালয়",
+        "মন্ত্রণালয়ের",
+        "সুপারিশ",
+        "সুপারিশ নোট"
+      ],
+      "expand": "মন্ত্রণালয় নোট মন্ত্রণালয়ের উত্তর সুপারিশ নোট",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "exchange_rate",
+      "en": [
+        "exchange rate",
+        "dollar rate",
+        "dollar",
+        "usd",
+        "conversion rate"
+      ],
+      "roman": [
+        "dollar rate",
+        "dollar",
+        "exchange rate",
+        "dolar"
+      ],
+      "bn": [
+        "ডলার",
+        "ডলার এক্সচেঞ্জ রেট",
+        "এক্সচেঞ্জ রেট",
+        "বিনিময় হার"
+      ],
+      "expand": "ডলার এক্সচেঞ্জ রেট রেট তালিকা",
+      "expand_en": "dollar exchange rate",
+      "scope": true
+    },
+    {
+      "id": "user_management",
+      "en": [
+        "user management",
+        "create user",
+        "new user",
+        "user",
+        "users",
+        "role",
+        "roles",
+        "inactive user",
+        "active user"
+      ],
+      "roman": [
+        "user toiri",
+        "user create",
+        "user",
+        "ujar",
+        "bhumika",
+        "bhumikha"
+      ],
+      "bn": [
+        "ব্যবহারকারী",
+        "সদস্য তালিকা",
+        "সিস্টেম রোল",
+        "নিষ্ক্রিয়",
+        "ইউজার"
+      ],
+      "expand": "সদস্য তালিকা ব্যবহারকারী তৈরি সিস্টেম রোল নিষ্ক্রিয় ব্যবহারকারী",
+      "expand_en": "user management member list roles",
+      "scope": true
+    },
+    {
+      "id": "designation",
+      "en": [
+        "designation",
+        "designations",
+        "position",
+        "post",
+        "title"
+      ],
+      "roman": [
+        "podobi",
+        "podobee",
+        "pod",
+        "padobi",
+        "designation"
+      ],
+      "bn": [
+        "পদবী",
+        "পদবি",
+        "পদবী তালিকা"
+      ],
+      "expand": "পদবী তালিকা পদবী",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "menu_names",
+      "en": [
+        "all applications",
+        "sent",
+        "approved list",
+        "rejected list"
+      ],
+      "roman": [
+        "sokol abedon",
+        "perit",
+        "preron"
+      ],
+      "bn": [
+        "সকল আবেদন",
+        "প্রেরণকৃত",
+        "মন্ত্রণালয়ের উত্তর"
+      ],
+      "expand": "মেনু পরিচিতি সকল আবেদন প্রেরণকৃত নথি",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "approval_flow",
+      "en": [
+        "flowchart",
+        "flow chart",
+        "approval flow",
+        "workflow diagram",
+        "end to end",
+        "end-to-end",
+        "full process"
+      ],
+      "roman": [
+        "probahchitro",
+        "probohchitro",
+        "probahochitro",
+        "sompurno prokriya",
+        "shompurno prokriya"
+      ],
+      "bn": [
+        "প্রবাহচিত্র",
+        "সম্পূর্ণ আবেদন প্রক্রিয়া",
+        "প্রক্রিয়ার প্রবাহচিত্র"
+      ],
+      "expand": "সম্পূর্ণ আবেদন প্রক্রিয়ার প্রবাহচিত্র পর্যায়",
+      "expand_en": "",
+      "scope": true
+    },
+    {
+      "id": "act_law",
+      "en": [
+        "act",
+        "law",
+        "ordinance",
+        "amendment ordinance",
+        "gazette",
+        "regulation act",
+        "legal",
+        "legislation",
+        "rule",
+        "rules",
+        "regulation",
+        "statute",
+        "section",
+        "sub-section",
+        "subsection",
+        "clause",
+        "proviso",
+        "provision",
+        "article"
+      ],
+      "roman": [
+        "ain",
+        "ayin",
+        "ordinens",
+        "ordinance",
+        "odhyadesh",
+        "adhyadesh",
+        "gazette",
+        "gajet",
+        "dhara",
+        "upodhara",
+        "biddhi",
+        "bidhi",
+        "bidhimala",
+        "somsodhoni",
+        "songshodhoni",
+        "songshodhon"
+      ],
+      "bn": [
+        "আইন",
+        "অধ্যাদেশ",
+        "গেজেট",
+        "ধারা",
+        "উপধারা",
+        "বিধি",
+        "বিধিমালা",
+        "সংশোধনী",
+        "সংশোধন",
+        "প্রবিধান"
+      ],
+      "expand": "আইন অধ্যাদেশ ধারা সংশোধন গেজেট বিদেশি অনুদান (স্বেচ্ছাসেবামূলক কার্যক্রম) নিয়ন্ত্রণ আইন",
+      "expand_en": "Ordinance Act Foreign Donations (Voluntary Activities) Regulation Act 2016 amendment section sub-section",
+      "scope": true
+    },
+    {
+      "id": "validity_period",
+      "en": [
+        "validity",
+        "valid for",
+        "valid",
+        "expiry",
+        "expire",
+        "expires",
+        "expired",
+        "duration of registration",
+        "how many years",
+        "ten years",
+        "10 years",
+        "tenure",
+        "lifetime"
+      ],
+      "roman": [
+        "boidhota",
+        "baidhota",
+        "meyad",
+        "meead",
+        "meyadkal",
+        "koto bochor",
+        "dosh bochor",
+        "10 bochor",
+        "bochor"
+      ],
+      "bn": [
+        "বৈধতা",
+        "মেয়াদ",
+        "মেয়াদ উত্তীর্ণ",
+        "বছর",
+        "১০ বছর",
+        "দশ বছর"
+      ],
+      "expand": "নিবন্ধনের মেয়াদ ১০ বছর বৈধতা",
+      "expand_en": "validity of registration certificate 10 (ten) years from the date specified registration renewal certificate",
+      "scope": false
+    },
+    {
+      "id": "renewal_deadline",
+      "en": [
+        "renewal deadline",
+        "six months prior",
+        "6 months before",
+        "before expiry",
+        "prior to expiry",
+        "continue activities",
+        "continue voluntary activities",
+        "pending renewal",
+        "application for renewal"
+      ],
+      "roman": [
+        "nobayon er somoy",
+        "choy mash age",
+        "6 mash age",
+        "meyad sesher age"
+      ],
+      "bn": [
+        "ছয় মাস আগে",
+        "৬ মাস পূর্বে",
+        "মেয়াদ শেষ হওয়ার আগে",
+        "নবায়নের আবেদন"
+      ],
+      "expand": "নিবন্ধন নবায়ন ৬ মাস পূর্বে আবেদন",
+      "expand_en": "registration renewal application 6 (six) months prior to the expiry of the registration certificate continue voluntary activities until disposed",
+      "scope": true
+    },
+    {
+      "id": "admin_expense",
+      "en": [
+        "administrative expense",
+        "administrative expenses",
+        "admin expense",
+        "admin cost",
+        "administrative cost",
+        "overhead",
+        "overheads",
+        "20 percent",
+        "twenty percent",
+        "20%",
+        "administrative sector"
+      ],
+      "roman": [
+        "prosason khoroch",
+        "prashason khoroch",
+        "proshason bay",
+        "prashasonik bay",
+        "admin khoroch",
+        "20 sotangsho",
+        "bish shotangsho",
+        "20 percent"
+      ],
+      "bn": [
+        "প্রশাসনিক ব্যয়",
+        "প্রশাসনিক খাত",
+        "২০ শতাংশ",
+        "২০%",
+        "বিশ শতাংশ"
+      ],
+      "expand": "প্রশাসনিক ব্যয় ২০ শতাংশ",
+      "expand_en": "administrative expenses no more than 20 (twenty) percent of the approved expenditure of any project administrative sectors",
+      "scope": false
+    },
+    {
+      "id": "fifty_lakh",
+      "en": [
+        "50 lakh",
+        "fifty lakh",
+        "5 million",
+        "without approval",
+        "approval not required",
+        "up to 50 lakh",
+        "annual limit",
+        "exemption",
+        "exempt",
+        "threshold"
+      ],
+      "roman": [
+        "50 lokkho",
+        "pochas lokkho",
+        "ponchash lokkho",
+        "onumodon charai",
+        "onumodon lagbe na",
+        "chhar",
+        "sima"
+      ],
+      "bn": [
+        "৫০ লক্ষ",
+        "পঞ্চাশ লক্ষ",
+        "অনুমোদন ছাড়া",
+        "অনুমোদন প্রয়োজন নেই",
+        "বার্ষিক সীমা"
+      ],
+      "expand": "৫০ লক্ষ টাকা বার্ষিক বৈদেশিক অনুদান ব্যুরোর অনুমোদন প্রয়োজন নেই",
+      "expand_en": "foreign donations up to 50 (fifty) lakh Taka annually approval from the Bureau shall not be required audit report audit firm enlisted by the Bureau",
+      "scope": false
+    },
+    {
+      "id": "emergency_72h",
+      "en": [
+        "72 hours",
+        "seventy-two hours",
+        "seventy two hours",
+        "within 72 hours",
+        "disaster",
+        "emergency relief",
+        "relief programs",
+        "immediately release",
+        "release foreign donation"
+      ],
+      "roman": [
+        "72 ghonta",
+        "bahattor ghonta",
+        "72 ghontar moddhe",
+        "joruri tran",
+        "durjog",
+        "durjogkalin"
+      ],
+      "bn": [
+        "৭২ ঘণ্টা",
+        "৭২ ঘন্টা",
+        "বাহাত্তর ঘণ্টা",
+        "জরুরি ত্রাণ",
+        "দুর্যোগ"
+      ],
+      "expand": "জরুরি ত্রাণ কার্যক্রম ৭২ ঘণ্টার মধ্যে বৈদেশিক অনুদান ছাড়",
+      "expand_en": "emergency relief programs during or after a disaster Director General may issue an order releasing the foreign donation within 72 (seventy-two) hours",
+      "scope": true
+    },
+    {
+      "id": "project_approval",
+      "en": [
+        "project approval",
+        "approve project",
+        "approval of project",
+        "project proposal approval",
+        "approved project",
+        "project must be approved",
+        "receive foreign donation without approval"
+      ],
+      "roman": [
+        "prokolpo onumodon",
+        "prokolper onumodon",
+        "prokolpo approve",
+        "prokolpo onumodito"
+      ],
+      "bn": [
+        "প্রকল্প অনুমোদন",
+        "প্রকল্পের অনুমোদন",
+        "অনুমোদিত প্রকল্প"
+      ],
+      "expand": "প্রকল্প অনুমোদন প্রকল্প প্রস্তাব মহাপরিচালক",
+      "expand_en": "project approval project proposal Director General Ministry or Division opinion approved project foreign donations",
+      "scope": true
+    },
+    {
+      "id": "ministry_opinion",
+      "en": [
+        "ministry opinion",
+        "ministry recommendation",
+        "opinion of ministry",
+        "home affairs",
+        "ministry of home affairs",
+        "financial institutions division",
+        "recommendation of ministry",
+        "fails to send opinion",
+        "fails to give opinion",
+        "does not respond"
+      ],
+      "roman": [
+        "montronaloyer motamot",
+        "swarastro montronaloy",
+        "shorastro montronaloy",
+        "arthik protisthan bibhag",
+        "motamot",
+        "supharish",
+        "sufarish"
+      ],
+      "bn": [
+        "মন্ত্রণালয়ের মতামত",
+        "স্বরাষ্ট্র মন্ত্রণালয়",
+        "আর্থিক প্রতিষ্ঠান বিভাগ",
+        "সুপারিশ",
+        "মতামত"
+      ],
+      "expand": "মন্ত্রণালয় মতামত সুপারিশ স্বরাষ্ট্র মন্ত্রণালয় আর্থিক প্রতিষ্ঠান বিভাগ",
+      "expand_en": "opinion or recommendation of the concerned Ministry or Division Ministry of Home Affairs Financial Institutions Division within the prescribed time Director General may",
+      "scope": true
+    },
+    {
+      "id": "dg_role",
+      "en": [
+        "director general",
+        "dg",
+        "dg of ngoab",
+        "who issues certificate",
+        "who approves",
+        "approving authority"
+      ],
+      "roman": [
+        "mohaporichalok",
+        "mohaporichok",
+        "dg",
+        "dg sir"
+      ],
+      "bn": [
+        "মহাপরিচালক",
+        "ডিজি"
+      ],
+      "expand": "মহাপরিচালক",
+      "expand_en": "Director General issue registration certificate approve forward Ministry",
+      "scope": false
+    },
+    {
+      "id": "security_clearance",
+      "en": [
+        "security clearance",
+        "foreign adviser",
+        "foreign advisor",
+        "foreign expert",
+        "foreign officer",
+        "extension of appointment",
+        "person-months",
+        "person months",
+        "appointment of foreign"
+      ],
+      "roman": [
+        "nirapotta chharpotro",
+        "nirapotta clearance",
+        "bideshi poramorshodata",
+        "bideshi bisheshoggo",
+        "bideshi kormokorta",
+        "niyoger meyad barano",
+        "person month"
+      ],
+      "bn": [
+        "নিরাপত্তা ছাড়পত্র",
+        "বিদেশি উপদেষ্টা",
+        "বিদেশি বিশেষজ্ঞ",
+        "বিদেশি কর্মকর্তা",
+        "জনমাস"
+      ],
+      "expand": "নিরাপত্তা ছাড়পত্র বিদেশি উপদেষ্টা বিশেষজ্ঞ কর্মকর্তা নিয়োগ",
+      "expand_en": "security clearance appointment or extension of the term of appointment of a foreign adviser expert or officer person-months Ministry of Home Affairs",
+      "scope": true
+    },
+    {
+      "id": "foreign_travel",
+      "en": [
+        "foreign travel",
+        "travel abroad",
+        "overseas travel",
+        "travel with project funds",
+        "annual report"
+      ],
+      "roman": [
+        "bideshe bhromon",
+        "bidesh bhromon",
+        "barshik protibedon",
+        "bhromon"
+      ],
+      "bn": [
+        "বিদেশ ভ্রমণ",
+        "বিদেশে ভ্রমণ",
+        "বার্ষিক প্রতিবেদন"
+      ],
+      "expand": "বিদেশ ভ্রমণ প্রকল্পের অর্থ বার্ষিক প্রতিবেদন",
+      "expand_en": "foreign travel with project funds travels abroad annual report details of such travel",
+      "scope": false
+    },
+    {
+      "id": "gncc",
+      "en": [
+        "gncc",
+        "government-ngo consultative council",
+        "government ngo consultative council",
+        "consultative council",
+        "council",
+        "co-chairperson",
+        "chairperson"
+      ],
+      "roman": [
+        "gncc",
+        "jinsi",
+        "sarkar ngo poramorsho porishod",
+        "poramorsho porishod"
+      ],
+      "bn": [
+        "জিএনসিসি",
+        "সরকার–এনজিও পরামর্শক পরিষদ",
+        "পরামর্শক পরিষদ"
+      ],
+      "expand": "সরকার এনজিও পরামর্শক পরিষদ জিএনসিসি",
+      "expand_en": "Government-NGO Consultative Council GNCC constituted members Principal Secretary Chairperson Co-Chairpersons NGO representatives",
+      "scope": true
+    },
+    {
+      "id": "institutional_support",
+      "en": [
+        "institutional support",
+        "institutional support fund",
+        "support fund"
+      ],
+      "roman": [
+        "protisthanik shohayota",
+        "protisthanik sohayota tohobil",
+        "institutional support"
+      ],
+      "bn": [
+        "প্রাতিষ্ঠানিক সহায়তা তহবিল",
+        "প্রাতিষ্ঠানিক সহায়তা"
+      ],
+      "expand": "প্রাতিষ্ঠানিক সহায়তা তহবিল",
+      "expand_en": "Institutional Support Fund donation provided by a donor agency to a non-governmental organization in addition to or separate from project assistance",
+      "scope": false
+    },
+    {
+      "id": "individual_donation",
+      "en": [
+        "individual",
+        "individuals",
+        "individual donation",
+        "person receiving foreign donation"
+      ],
+      "roman": [
+        "byokti",
+        "bektigoto",
+        "bektir onudan",
+        "byoktigoto"
+      ],
+      "bn": [
+        "ব্যক্তি",
+        "ব্যক্তিগত",
+        "ব্যক্তির অনুদান"
+      ],
+      "expand": "ব্যক্তি বৈদেশিক অনুদান অনুমোদন",
+      "expand_en": "registration shall not be required for the receipt of foreign donations by an individual approval from the Bureau must be obtained",
+      "scope": false
+    },
+    {
+      "id": "days_limit",
+      "en": [
+        "45 days",
+        "forty-five days",
+        "working days",
+        "days limit",
+        "time limit",
+        "within how many days",
+        "how many days",
+        "deadline for decision",
+        "timeframe",
+        "prescribed time"
+      ],
+      "roman": [
+        "45 din",
+        "poytallish din",
+        "karjodibos",
+        "kormodibos",
+        "koto diner moddhe",
+        "somoy sima"
+      ],
+      "bn": [
+        "৪৫ দিন",
+        "পঁয়তাল্লিশ দিন",
+        "কার্যদিবস",
+        "কর্মদিবস",
+        "সময়সীমা",
+        "কত দিনের মধ্যে"
+      ],
+      "expand": "৪৫ দিন কার্যদিবস সময়সীমা",
+      "expand_en": "45 (forty-five) days working days within the prescribed time section 17",
+      "scope": false
+    },
+    {
+      "id": "penalty_cancel",
+      "en": [
+        "cancel registration",
+        "cancellation",
+        "penalty",
+        "punishment",
+        "irregularities",
+        "observations",
+        "violation",
+        "offence",
+        "offense",
+        "suspend"
+      ],
+      "roman": [
+        "registration batil",
+        "batil",
+        "shasti",
+        "shaasti",
+        "obniyom",
+        "onubhuti",
+        "porjobekkhon",
+        "bidhi lonjhon"
+      ],
+      "bn": [
+        "নিবন্ধন বাতিল",
+        "বাতিল",
+        "শাস্তি",
+        "অনিয়ম",
+        "পর্যবেক্ষণ"
+      ],
+      "expand": "নিবন্ধন বাতিল অনিয়ম পর্যবেক্ষণ শাস্তি",
+      "expand_en": "cancellation of registration irregularities observations section 10 section 14 omitted monitoring",
+      "scope": false
+    },
+    {
+      "id": "audit_firm",
+      "en": [
+        "audit firm",
+        "audit report",
+        "enlisted audit firm",
+        "auditor"
+      ],
+      "roman": [
+        "audit firm",
+        "odit firm",
+        "audit protibedon",
+        "nirikkha protibedon"
+      ],
+      "bn": [
+        "অডিট ফার্ম",
+        "অডিট প্রতিবেদন",
+        "নিরীক্ষা প্রতিবেদন"
+      ],
+      "expand": "অডিট ফার্ম অডিট প্রতিবেদন নিরীক্ষা",
+      "expand_en": "audit report prepared by an audit firm enlisted by the Bureau sent to the Bureau",
+      "scope": false
+    },
+    {
+      "id": "srs",
+      "en": [
+        "srs",
+        "software requirement specification",
+        "software requirements",
+        "requirement",
+        "requirements",
+        "specification",
+        "system requirement",
+        "functional requirement",
+        "functional requirements",
+        "scope of work",
+        "deliverable",
+        "deliverables"
+      ],
+      "roman": [
+        "srs",
+        "requirement",
+        "rikoyarment",
+        "sofroyar rikoyarment",
+        "chahida",
+        "prayojonio chahida"
+      ],
+      "bn": [
+        "এসআরএস",
+        "সফটওয়্যার রিকোয়্যারমেন্ট",
+        "চাহিদা",
+        "প্রয়োজনীয়তা"
+      ],
+      "expand": "সফটওয়্যার রিকোয়্যারমেন্ট স্পেসিফিকেশন চাহিদা",
+      "expand_en": "Software Requirement Specification NGOAB requirements functional requirements system",
+      "scope": false
+    },
+    {
+      "id": "nfr",
+      "en": [
+        "non-functional",
+        "non functional",
+        "nfr",
+        "performance",
+        "loading time",
+        "load time",
+        "startup time",
+        "scalability",
+        "availability",
+        "reliability",
+        "portability",
+        "maintainability",
+        "security requirement",
+        "data loss",
+        "zero tolerance",
+        "owasp",
+        "encryption",
+        "authentication requirement",
+        "concurrent users",
+        "uptime",
+        "backup",
+        "response time"
+      ],
+      "roman": [
+        "non functional",
+        "performance",
+        "loading time",
+        "load hote koto somoy",
+        "nirapotta",
+        "backup"
+      ],
+      "bn": [
+        "নন-ফাংশনাল",
+        "পারফরম্যান্স",
+        "লোডিং টাইম",
+        "নিরাপত্তা",
+        "ব্যাকআপ"
+      ],
+      "expand": "নন-ফাংশনাল রিকোয়্যারমেন্ট পারফরম্যান্স নিরাপত্তা",
+      "expand_en": "Non-Functional Requirements security performance loading time startup time less than 10 seconds scalability availability maintenance portability reliability zero tolerance data loss authentication",
+      "scope": false
+    },
+    {
+      "id": "stakeholders",
+      "en": [
+        "stakeholder",
+        "stakeholders",
+        "user group",
+        "user groups",
+        "actors",
+        "roles and responsibilities",
+        "who uses",
+        "ngo users",
+        "customers",
+        "donor",
+        "ministry users"
+      ],
+      "roman": [
+        "stakeholder",
+        "steikholdar",
+        "user group",
+        "bebohar kari",
+        "bebohorkarider talika"
+      ],
+      "bn": [
+        "স্টেকহোল্ডার",
+        "ব্যবহারকারী গ্রুপ",
+        "অংশীজন"
+      ],
+      "expand": "স্টেকহোল্ডার ব্যবহারকারী গ্রুপ ভূমিকা",
+      "expand_en": "Stakeholders Officers Customers List System User Groups NGO Users Director General Director Assistant Director UDA Ministry Users Donor Super Admin",
+      "scope": false
+    },
+    {
+      "id": "use_case",
+      "en": [
+        "use case",
+        "use-case",
+        "use case diagram",
+        "actor",
+        "business flow",
+        "system flow",
+        "flow diagram",
+        "flowchart",
+        "workflow diagram",
+        "process flow",
+        "attribute list",
+        "data type",
+        "validation rule",
+        "mandatory field",
+        "optional field",
+        "field validation"
+      ],
+      "roman": [
+        "use case",
+        "ius ces",
+        "flow chart",
+        "flow diagram",
+        "attribute list",
+        "validation"
+      ],
+      "bn": [
+        "ইউজ কেস",
+        "ফ্লো",
+        "প্রবাহচিত্র",
+        "অ্যাট্রিবিউট লিস্ট",
+        "ভ্যালিডেশন"
+      ],
+      "expand": "ইউজ কেস ফ্লো প্রবাহচিত্র অ্যাট্রিবিউট ভ্যালিডেশন",
+      "expand_en": "Use Case Diagram Business Flow System Flow Attribute List Field Name Data Type Mandatory Optional Validation",
+      "scope": false
+    },
+    {
+      "id": "integration",
+      "en": [
+        "integration",
+        "integrations",
+        "payment gateway",
+        "sms gateway",
+        "email integration",
+        "smtp",
+        "third party",
+        "api",
+        "interface",
+        "interoperability",
+        "nid verification",
+        "bank integration",
+        "sonali"
+      ],
+      "roman": [
+        "integration",
+        "integreshon",
+        "payment gateway",
+        "smtp",
+        "sms gateway",
+        "api"
+      ],
+      "bn": [
+        "ইন্টিগ্রেশন",
+        "পেমেন্ট গেটওয়ে",
+        "এসএমটিপি",
+        "এসএমএস গেটওয়ে"
+      ],
+      "expand": "ইন্টিগ্রেশন পেমেন্ট গেটওয়ে এসএমটিপি",
+      "expand_en": "Integration Specifications Payment Gateway SMTP email SMS notification",
+      "scope": false
+    },
+    {
+      "id": "data_migration",
+      "en": [
+        "data migration",
+        "migration",
+        "digitization",
+        "digitisation",
+        "digitalization",
+        "legacy data",
+        "existing data",
+        "old data",
+        "9,000 files",
+        "9000 files",
+        "paper records",
+        "database"
+      ],
+      "roman": [
+        "data migration",
+        "migration",
+        "digitization",
+        "purono data",
+        "kagoji",
+        "dijitalaizeshon"
+      ],
+      "bn": [
+        "ডেটা মাইগ্রেশন",
+        "ডিজিটাইজেশন",
+        "পুরনো তথ্য",
+        "ডাটাবেস"
+      ],
+      "expand": "ডেটা মাইগ্রেশন ডিজিটাইজেশন",
+      "expand_en": "Data Digitization and Migration manual records converted structured digital format validated data migrated into the new platform approximately 9,000 files database",
+      "scope": false
+    },
+    {
+      "id": "reporting",
+      "en": [
+        "report",
+        "reports",
+        "reporting",
+        "reporting module",
+        "export report",
+        "generate report",
+        "dashboard report",
+        "statistics",
+        "summary report",
+        "detailed report",
+        "filter report"
+      ],
+      "roman": [
+        "report",
+        "protibedon",
+        "reporting",
+        "report toiri",
+        "report export"
+      ],
+      "bn": [
+        "রিপোর্ট",
+        "প্রতিবেদন",
+        "রিপোর্টিং",
+        "পরিসংখ্যান"
+      ],
+      "expand": "রিপোর্ট প্রতিবেদন রিপোর্টিং মডিউল",
+      "expand_en": "Reporting Module Super Administrators generate view export reports filters application type status organization date range",
+      "scope": false
+    },
+    {
+      "id": "sys_config",
+      "en": [
+        "system configuration",
+        "configuration",
+        "settings",
+        "smtp settings",
+        "fee list",
+        "banner list",
+        "letter heading",
+        "section list",
+        "designation list",
+        "fd-6 settings",
+        "member list"
+      ],
+      "roman": [
+        "configuration",
+        "settings",
+        "setting",
+        "fee list",
+        "banner list",
+        "letter heading",
+        "section list"
+      ],
+      "bn": [
+        "সিস্টেম কনফিগারেশন",
+        "সেটিংস",
+        "ফি তালিকা",
+        "ব্যানার তালিকা",
+        "লেটার হেডিং",
+        "সেকশন তালিকা"
+      ],
+      "expand": "সিস্টেম কনফিগারেশন সেটিংস ফি তালিকা",
+      "expand_en": "System Configuration Settings Dollar Exchange Rate User Management Designation List Section List Letter Heading SMTP Settings Fee List Banner List FD-6 Settings",
+      "scope": false
+    },
+    {
+      "id": "project_background",
+      "en": [
+        "background",
+        "objective",
+        "objectives",
+        "purpose of the project",
+        "why this project",
+        "undp",
+        "dream71",
+        "vendor",
+        "contractor",
+        "bangladesh government",
+        "prime minister's office",
+        "digital transformation",
+        "sdgs",
+        "overview",
+        "introduction"
+      ],
+      "roman": [
+        "background",
+        "uddeshyo",
+        "ooddeshyo",
+        "prekkhapot",
+        "undp",
+        "dream71",
+        "porichiti"
+      ],
+      "bn": [
+        "প্রেক্ষাপট",
+        "উদ্দেশ্য",
+        "ইউএনডিপি",
+        "ডিজিটাল রূপান্তর",
+        "পরিচিতি"
+      ],
+      "expand": "প্রেক্ষাপট উদ্দেশ্য ইউএনডিপি ডিজিটাল রূপান্তর",
+      "expand_en": "Background of the Project Output of the Proposed System NGOAB Prime Minister's Office UNDP digital transformation Dream71 Bangladesh Ltd",
+      "scope": false
+    },
+    {
+      "id": "fd_forms_srs",
+      "en": [
+        "application form",
+        "attestation",
+        "work permit",
+        "foreign citizen",
+        "foreign nationals employment",
+        "appointment letter",
+        "single year",
+        "multi year",
+        "multiyear",
+        "short-term project",
+        "emergency project"
+      ],
+      "roman": [
+        "work permit",
+        "kormoanumoti",
+        "bideshi nagorik",
+        "niyog potro sotteyon"
+      ],
+      "bn": [
+        "ওয়ার্ক পারমিট",
+        "কর্ম অনুমতি",
+        "বিদেশি নাগরিক"
+      ],
+      "expand": "ওয়ার্ক পারমিট বিদেশি নাগরিক নিয়োগপত্র সত্যায়ন",
+      "expand_en": "FD-9 Application for Attestation of Foreign Citizen Appointment Letter FD-9.1 Application for Work Permit of Foreign Experts Advisors Officials Volunteers",
+      "scope": true
+    },
+    {
+      "id": "flow_approval",
+      "en": [
+        "forward",
+        "forwarded",
+        "approval flow",
+        "approval process",
+        "workflow",
+        "who approves",
+        "approval steps",
+        "review process",
+        "returned for correction",
+        "return for correction",
+        "inquiry note"
+      ],
+      "roman": [
+        "forward",
+        "approval prokriya",
+        "onumodon prokriya",
+        "ferot",
+        "sonshodhoner jonno ferot"
+      ],
+      "bn": [
+        "ফরওয়ার্ড",
+        "অনুমোদন প্রক্রিয়া",
+        "সংশোধনের জন্য ফেরত",
+        "ফেরত"
+      ],
+      "expand": "ফরওয়ার্ড অনুমোদন প্রক্রিয়া ডেস্ক",
+      "expand_en": "DG Director AD AO UDA forward review comments observations approve return for correction application workflow",
+      "scope": false
+    }
+  ]
+}

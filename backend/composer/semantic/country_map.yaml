@@ -1,0 +1,291 @@
+# Country value map: free-text country values in the database -> countries.country_name_english.
+# Used by fields expert.country and ngo.origin (value_map: country in semantic_layer.yaml).
+#
+# Matching ignores case, surrounding spaces, trailing . , । and the two Unicode spellings of
+# য়/ড়/ঢ় (see map_key_variants in app/core/semantic.py). Each canonical name also maps to itself.
+# Spellings not listed here pass through unchanged, and tests/test_live_db.py fails until they are
+# added — so when the live test names a new spelling, add it below.
+#
+# Built from the reviewed draft on 2026-11-03 (all suggestions accepted).
+# Comments: E = experts (fd9_forms.fd9_nationality_or_citizenship), O = NGOs (fd_one_forms.country_of_origin),
+# FC-1 donors = donors.country of FC-1 donation lines (donation_receive_details).
+
+map:
+  United States:
+    - US                                            # FC-1 donors 4
+    - AMERICA                                       # FC-1 donors 1
+    - NY                                            # FC-1 donors 1
+    - New York                                      # FC-1 donors 1
+    - American                                      # E 47
+    - আমেরিকান                                      # E 29
+    - USA                                           # E 17, O 61
+    - UNITED STATES OF AMERICA                      # E 7, O 11
+    - U.S.A                                         # E 1, O 2
+    - AMERICAN/ NATURAL UNITED STATES CITIZEN       # E 1
+    - United States of America (USA)                # O 3
+    - United State of America                       # O 3
+    - United States                                 # O 2
+    - U.S.                                          # O 1
+    - Virginia, USA                                 # O 1
+    - United States of American                     # O 1
+    - United States of America (U.S.A.)             # O 1
+    - The United States of America                  # O 1
+    - Caucasian,American                            # E 1
+    - AMERICAN, BRITISH                             # E 1
+    - UNITED STATES OF AMERICA, RESIDENT OF UNITED KINGDOM  # E 1
+  South Korea:
+    - Korea                                         # FC-1 donors 5 (assumed South Korea)
+    - Republic of Korea                             # E 30
+    - South Korean                                  # E 6
+    - দক্ষিণ কোরিয়ান                               # E 6
+    - দক্ষিণ কোরিয়া                                # E 2
+    - রিপাবলিক অফ কোরিয়া                           # E 2
+    - REPUBLIC OF KOREA (SOUTH)                     # E 1
+    - South Korea                                   # O 8
+    - Republic of Korea (South Korea)               # O 1
+    - Korean                                        # E 6
+    - কোরিয়ান।                                     # E 1
+  India:
+    - Indian                                        # E 24, O 1
+    - ভারতীয়                                       # E 1
+    - India                                         # E 1, O 2
+  United Kingdom:
+    - London                                        # FC-1 donors 2
+    - BRITISH                                       # E 15, O 1
+    - BRITISH CITIZEN                               # E 3
+    - BRITISH NATIONAL                              # E 1
+    - বৃটিশ                                         # E 1
+    - বৃটিশ নাগরিক                                  # E 1
+    - British. (None Previous)                      # E 1
+    - UNITED KINGDOM                                # E 1, O 15
+    - UK                                            # O 15
+    - England                                       # O 3
+    - United Kingdom (UK)                           # O 2
+    - UK(London)                                    # O 1
+    - London, United Kingdom                        # O 1
+    - UK (United Kingdom)                           # O 1
+    - The United Kingdom (UK)                       # O 1
+    - London. U.K                                   # O 1
+  Canada:
+    - Canadian                                      # E 15, O 1
+    - CANADA                                        # E 2, O 5
+  Australia:
+    - AUSTRALIAN                                    # E 12, O 2
+    - Australia                                     # O 6
+  Nepal:
+    - Nepalese                                      # E 10
+    - Nepali                                        # E 4
+    - Nepalis                                       # E 2
+    - নেপালিজ                                       # E 1
+    - নেপালি                                        # E 1
+  Germany:
+    - German                                        # E 9, O 2
+    - Deutsch                                       # E 8
+    - Germany                                       # E 3, O 4
+    - জার্মান                                       # E 2
+    - Federal Republic of Germany                   # O 1
+    - Bielefeld                                     # E 1
+    - বিলেফেল্ড                                     # E 1
+  Bangladesh:
+    - বাংলাদেশি                                     # E 8
+    - বাংলাদেশী                                     # E 2
+    - Bangladesh                                    # O 2,426
+    - বাংলাদেশ                                      # O 30
+    - Bangladesh.                                   # O 2,426
+    - Bangladsh                                     # O 20
+    - Bangladeshi                                   # O 8
+    - Bnagladeshi                                   # O 6
+    - Bangaldesh                                    # O 4
+    - Banglabeshi                                   # O 1
+    - Bagladesh                                     # O 1
+    - Bangldeshi                                    # O 1
+    - Bangaldeshi                                   # O 1
+    - Bangadesh                                     # O 1
+    - Banglades                                     # O 1
+    - Banagladesh                                   # O 1
+    - Bangledesh                                    # O 1
+    - Bangladesi                                    # O 1
+    - Bangla                                        # O 1
+  Japan:
+    - Japanese                                      # E 6, O 2
+    - Japan                                         # E 4, O 15
+    - জাপানিজ                                       # E 2
+    - জাপানি                                        # E 1
+    - জাপানীজ                                       # E 1
+  Netherlands:
+    - Dutch                                         # E 6, O 1
+    - Nederlandse                                   # E 4
+    - NETHERLANDSE                                  # E 2
+    - নেদারল্যান্ডস                                 # E 1
+    - DUTCH (NETHERLANDS)                           # E 1
+    - Netherlands                                   # O 6
+    - The Netherlands                               # O 4
+    - Netherland                                    # O 1
+  France:
+    - PARIS                                         # FC-1 donors 1
+    - FRANCAISE                                     # E 6
+    - FRENCH                                        # E 3, O 4
+    - ফ্রান্স                                       # E 1
+    - France                                        # O 6
+  Sudan:
+    - Sudanese                                      # E 5
+    - SUDAN                                         # O 1
+  Jordan:
+    - Jordan                                        # E 5
+    - JORDANIAN                                     # E 1
+  Belgium:
+    - Belgian                                       # E 5
+    - বেলজিয়ান                                     # E 3
+    - BELGIUМ                                       # E 1
+    - Belgium                                       # O 3
+  China:
+    - Chinese                                       # E 4
+  Denmark:
+    - Danish                                        # E 4
+    - Denmark                                       # O 3
+    - Denish                                        # O 1
+  Ethiopia:
+    - ETHIOPIAN                                     # E 4
+    - ইথিয়পিয়ান                                   # E 2
+  Italy:
+    - ITALIANA                                      # E 4
+    - Italy                                         # O 4
+    - FORLI (FC)                                    # E 1
+  Egypt:
+    - Egyptian                                      # E 3
+  Syria:
+    - Syrian                                        # E 3
+  Malaysia:
+    - MALAYSIAN                                     # E 3
+  Singapore:
+    - SINGAPOREAN                                   # E 3
+    - সিঙ্গাপুরীয়                                  # E 1
+  State of Palestine:
+    - Palestine                                     # E 3
+  New Zealand:
+    - Newzealand                                    # FC-1 donors 2
+    - New Zealand                                   # E 3, O 2
+    - নিউজিল্যান্ডার                                # E 2
+  Nigeria:
+    - NIGERIAN                                      # E 3
+  Romania:
+    - Romania                                       # E 2
+  Afghanistan:
+    - Afghan                                        # E 2
+    - আফগানিস্তান                                   # O 1
+  Tanzania:
+    - Tanzanian                                     # E 2
+  Philippines:
+    - philipines                                    # FC-1 donors 1
+    - PHILIPPINES                                   # E 2
+    - FILIPINO                                      # E 2
+  Ireland:
+    - IRISH                                         # E 2
+    - Ireland                                       # O 1
+  Pakistan:
+    - PAKISTANI                                     # E 2
+  Papua New Guinea:
+    - Papua New Guinean                             # E 2
+  Yemen:
+    - Yemeni                                        # E 1
+    - Yameni                                        # E 1
+    - YEMEN                                         # E 1
+    - ইয়েমেন                                       # O 1
+  Mexico:
+    - MEXICAN                                       # E 1
+    - MEXICANA                                      # E 1
+  Kenya:
+    - Keniyan                                       # E 1
+    - KENYAN                                        # E 1
+  Albania:
+    - Albanian                                      # E 1
+  Norway:
+    - Norwegian                                     # E 1
+    - Norway                                        # O 3
+  Switzerland:
+    - Swiss/Switzerland                             # E 1
+    - Switzerland                                   # E 1, O 8
+    - সুইজারল্যান্ড                                 # E 1
+    - Switchzerland                                 # O 1
+    - Geneva, Switzerland                           # O 1
+  Indonesia:
+    - INDONESIAN                                    # E 1
+    - INDONESIA                                     # E 1
+  Brazil:
+    - ব্রাজিলিয়ান                                  # E 1
+    - BRAZIL                                        # E 1
+    - BRASILEIRO (A)                                # E 1
+  Austria:
+    - Austrian                                      # E 1
+    - Austria                                       # O 2
+    - Austria (Europe)                              # O 1
+    - অস্ট্রিয়া                                    # O 1
+  Finland:
+    - FINLAND                                       # E 1, O 2
+  Sri Lanka:
+    - Srilanka                                      # FC-1 donors 3
+    - SRI LANKAN                                    # E 1
+    - SRILANKAN                                     # E 1
+  Algeria:
+    - ALGERIENNE                                    # E 1
+  Turkey:
+    - Istanbul                                      # FC-1 donors 2
+    - REPUBLIC OF TURKEY                            # E 1
+  Zimbabwe:
+    - ZIMBABWEAN                                    # E 1
+  Uganda:
+    - UGANDAN                                       # E 1
+  Luxembourg:
+    - LUXEMBOURG                                    # E 1
+  Myanmar:
+    - MYANMAR                                       # E 1
+  Honduras:
+    - হন্ডুরান্স                                    # E 1
+  Spain:
+    - Spain                                         # O 4
+  Saudi Arabia:
+    - Saudi Araia                                   # FC-1 donors 1
+    - Kinddom Of Saudi Arabia                       # FC-1 donors 1
+    - KSA                                           # FC-1 donors 1
+    - Saudi Arabia                                  # O 3
+    - Kingdom of Saudia Arabia (KSA)                # O 1
+    - Saudi Arabian                                 # O 1
+  Kuwait:
+    - Kuwait                                        # O 2
+  Sweden:
+    - Sweden                                        # O 3
+  Hong Kong:
+    - Hongkong                                      # FC-1 donors 7
+    - Hong Kong                                     # O 2
+  Thailand:
+    - Thailana                                      # FC-1 donors 1
+    - Thailand                                      # O 1
+  United Arab Emirates:
+    - Dubai                                         # FC-1 donors 2
+    - United Arab Emirate                           # O 1
+    - UAE                                           # O 1
+  Qatar:
+    - Qatar, Doha                                   # O 1
+  Zambia:
+    - জাম্বিয়া                                     # O 1
+  Uruguay:
+    - উরুগুয়ে                                      # O 1
+  Guinea:
+    - GUINEENNE                                     # E 1
+
+# Not a country (form labels, other fields typed here, placeholders): shown as empty.
+  South Africa: []                               # FC-1 donors 9
+  Peru: []                                       # FC-1 donors 1
+  Kyrgyzstan: []                                 # FC-1 donors 1
+  Taiwan: []                                     # FC-1 donors 4 (not in the countries table: shown as is)
+
+invalid:
+  - not found                                       # O 9
+  - England France                                  # FC-1 donors 1 (two countries, ambiguous)
+  - NF                                              # E 2
+  - NA                                              # E 1
+  - পিতার নাম                                       # E 2
+  - বিদেশি নাগরিকের না                              # E 2
+  - অবিবাহিত                                        # E 1
+  - জাতীয়তা                                        # E 1
+  - বিদেশি নাগরিক নিয়োগপত্র সত্যায়ন ফরম           # E 1

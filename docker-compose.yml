@@ -1,0 +1,45 @@
+# docker compose up -d --build        UI: http://localhost:8080   API docs: http://localhost:8080/api/v1/docs (if enabled)
+services:
+  backend:
+    build: { context: ., dockerfile: Dockerfile.backend }
+    env_file: ./backend/.env
+    environment:
+      OPENSEARCH_HOSTS: http://opensearch:9200
+      OPENSEARCH_USE_SSL: "false"
+      REDIS_URL: redis://redis:6379
+      PLATFORM_DB_PATH: /app/backend/data/platform/platform.db
+      # SECRETS_KEY is read from backend/.env; production refuses to start without a strong value.
+      TENANT_SQLITE_DIR: /app/backend/data/tenant_sources
+    volumes:
+      - platform_data:/app/backend/data
+    depends_on: [redis, opensearch]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/v1/health/live',timeout=3).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+  frontend:
+    build: { context: ., dockerfile: Dockerfile.frontend }
+    ports: ["8080:8080"]
+    depends_on: [backend]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    volumes: [redis_data:/data]
+    restart: unless-stopped
+  opensearch:
+    image: opensearchproject/opensearch:2.15.0
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    volumes: [os_data:/usr/share/opensearch/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 20s
+      retries: 10
+    restart: unless-stopped
+volumes: { platform_data: {}, redis_data: {}, os_data: {} }

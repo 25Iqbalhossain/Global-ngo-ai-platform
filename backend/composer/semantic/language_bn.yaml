@@ -1,0 +1,257 @@
+# =====================================================================
+# Function words, morphology and calendar vocabulary (Bangla + English).
+# Domain words (entities, fields, values) live in semantic_layer.yaml.
+# Everything here is normalised (NFC, Bangla digits -> ASCII, lowercase)
+# at load time, so write words the way users type them.
+# =====================================================================
+
+words:
+  group_prev: [অনুসারে, অনুযায়ী, ভিত্তিক, ভিত্তিতে, ওয়ারি, ওয়ারী, ওয়াইজ, wise, wised, ভাগে, হিসেবে, হিসাবে]   # "দেশ অনুসারে"
+  group_next: [by, per, কোন, কোন কোন, which, প্রতি, প্রতিটি]                                       # "by country", "কোন দেশ"
+  agg:
+    count: [কতজন, কতটি, কতগুলো, কতগুলি, কয়টি, কয়জন, কত জন, কত টি, সংখ্যা, count, how many, number of, মোট সংখ্যা]
+    avg:   [গড়, average, avg, mean]
+    sum:   [মোট, সমষ্টি, total, sum]
+    max:   [সর্বোচ্চ, max, maximum, highest]
+    min:   [সর্বনিম্ন, min, minimum, lowest]
+  top:  [শীর্ষ, top, প্রথম, সেরা]
+  most: [সবচেয়ে বেশি, সবচাইতে বেশি, সর্বাধিক, most]
+  gt:   [বেশি, এর বেশি, উপরে, ঊর্ধ্বে, অধিক, above, over, more than, greater than, older than]
+  lt:   [কম, এর কম, নিচে, নীচে, below, under, less than, younger than]
+  neg:  [ছাড়া, বাদে, ব্যতীত, বাদ দিয়ে, except, excluding, not, without, নয়]
+  conj: [ও, এবং, আর, and, "&", বা, or, অথবা]
+  list: [তালিকা, লিস্ট, list, বিস্তারিত, details, নামসহ]
+  # management overview (one page across NGOs, projects, experts; sections in semantic_layer.yaml `overview`)
+  overview: [সারসংক্ষেপ, সার সংক্ষেপ, সারাংশ, ওভারভিউ, ড্যাশবোর্ড, ব্যবস্থাপনা প্রতিবেদন, সামগ্রিক চিত্র, সার্বিক চিত্র,
+             summary, overview, dashboard, executive summary, management summary, management report]
+  stop: [এর, যারা, যাদের, যেসব, যে, যা, এমন, কত, কী, কি, আছে, আছেন, হয়েছে, হয়েছেন, করেছে, কর্মরত, working,
+         অধীনে, অধীন, মধ্যে, হবে, জন, টি, সব, সকল, সমস্ত, দেখাও, দেখান, দাও, দিন, চাই, করো, করুন,
+         the, of, in, for, with, from, to, a, an, all, show, me, give, who, are, is, that,
+         রিপোর্ট, report, প্রতিবেদন, নির্দিষ্ট, সময়ে, সময়ের, তথ্য, সম্পর্কে, থেকে, হতে, আসা, এসেছেন, এসেছে,
+         বছরের, টাকা, টাকার, জনের, এখন, বর্তমানে, currently, now, বর্তমান, গুলো, হচ্ছে,
+         শুধু, শুধুমাত্র, কেবল, only, just, whose, where, having, has, have, their, its, do, does, there, at]
+
+# Comparison phrases that imply a field when none is named: "experts older than 50" -> age
+cmp_field_hints: {older than: expert.age, younger than: expert.age}
+
+# Parse priority when one phrase matches several kinds
+kind_priority: [value, entity, field, agg, group, top, most, cmp, neg, list, overview, conj, stop]
+
+# Inflection suffixes stripped from the LAST word of a phrase (one level).
+# Longest first. ঢাকার -> ঢাকা, বিশেষজ্ঞদের -> বিশেষজ্ঞ, এনজিওতে -> এনজিও
+suffixes: [গুলোর, গুলোতে, গুলোকে, গুলো, গুলির, গুলি, দেরকে, দের, টির, টিতে, টি, টা, য়ের, য়ে, এর, ের, তে, কে, র, য়, ে, এ]
+
+# Compound suffixes split into their own token: দেশভিত্তিক -> দেশ + ভিত্তিক
+compounds: [ভিত্তিক, ওয়ারি, ওয়ারী, ওয়াইজ, wise]
+
+months:
+  1: [জানুয়ারি, জানুয়ারী, january, jan]
+  2: [ফেব্রুয়ারি, ফেব্রুয়ারী, february, feb]
+  3: [মার্চ, march, mar]
+  4: [এপ্রিল, april, apr]
+  5: [মে, may]
+  6: [জুন, june, jun]
+  7: [জুলাই, july, jul]
+  8: [আগস্ট, আগষ্ট, august, aug]
+  9: [সেপ্টেম্বর, september, sep, sept]
+  10: [অক্টোবর, october, oct]
+  11: [নভেম্বর, november, nov]
+  12: [ডিসেম্বর, december, dec]
+month_names_bn: [জানুয়ারি, ফেব্রুয়ারি, মার্চ, এপ্রিল, মে, জুন, জুলাই, আগস্ট, সেপ্টেম্বর, অক্টোবর, নভেম্বর, ডিসেম্বর]
+month_names_en: [January, February, March, April, May, June, July, August, September, October, November, December]
+
+units:
+  d: [দিন, day, days]
+  w: [সপ্তাহ, week, weeks]
+  m: [মাস, month, months]
+  y: [বছর, বছরে, year, years, সাল]
+unit_names_bn: {d: দিন, w: সপ্তাহ, m: মাস, y: বছর}
+# English report labels (lang=en); singular, report.py adds the plural "s"
+unit_names_en: {d: day, w: week, m: month, y: year}
+
+time_words:
+  past: [গত, বিগত, last, past, previous]
+  future: [আগামী, আগামি, পরবর্তী, next, upcoming, within, আসন্ন]
+  current: [এই, চলতি, this, current, বর্তমান]
+  range_sep: [থেকে, হতে, to, from, between, "-", till, until]
+  until: [পর্যন্ত, till, until]
+  after: [পর, পরে, after, since]
+  before: [আগে, before]
+  year_marker: [সাল, সালে, সালের, in]
+  compare: [বনাম, vs, versus, তুলনা]
+  today: [আজ, today]
+  within: [মধ্যে, মধ্যেই]
+  expiry_noun: [মেয়াদ, অবস্থানের মেয়াদ]
+  expiry_verb: [শেষ, ফুরাবে, ফুরিয়ে, উত্তীর্ণ]
+  expiry_aux: [হবে, হচ্ছে, হয়ে, যাবে, যাচ্ছে, হতে, চলেছে]
+  expiry_en: [expiring, expire, expires, ending, ends]
+  expiry_soon: [আসন্ন, শীঘ্রই, শিগগিরই, soon]
+
+multipliers: {হাজার: 1000, thousand: 1000, k: 1000, লাখ: 100000, লক্ষ: 100000, lakh: 100000, lac: 100000, কোটি: 10000000, crore: 10000000, million: 1000000, মিলিয়ন: 1000000}
+# A number with one of these (or a multiplier) and no field word is an amount: the subject's amount_field
+currency_words: [টাকা, টাকার, taka, tk, bdt]
+
+# Extra words per gazetteer alias_key
+aliases:
+  country:
+    United States: [usa, us, america, আমেরিকা, আমেরিকান, যুক্তরাষ্ট্র, মার্কিন যুক্তরাষ্ট্র, মার্কিন]
+    United Kingdom: [uk, britain, england, ইংল্যান্ড, বৃটেন, ব্রিটেন, british, বিলেত, ব্রিটিশ, বৃটিশ]
+    South Korea: [korea, কোরিয়া, korean, কোরীয়, কোরিয়ান, দক্ষিণ কোরিয়ান]
+    China: [chinese, চীনা, চিনা, চাইনিজ, chini]
+    Japan: [japanese, জাপানি, জাপানী, জাপানিজ, japani]
+    India: [indian, ইন্ডিয়া]
+    Germany: [german, জার্মান, deutsch]
+    France: [french]
+    Netherlands: [holland, dutch, হল্যান্ড]
+    Philippines: [filipino]
+    Nepal: [nepali]
+    Australia: [australian]
+    Canada: [canadian]
+    Norway: [norwegian]
+    Sweden: [swedish]
+    Kenya: [kenyan]
+    Italy: [italian]
+    Denmark: [danish]
+    Switzerland: [swiss]
+    Thailand: [thai]
+    Spain: [spanish]
+    Sri Lanka: [sri lankan, srilanka]
+  district:   # keyed by the stored bn_name
+    চট্টগ্রাম: [chittagong, ctg, চিটাগাং]
+    কুমিল্লা: [comilla]
+    বরিশাল: [barisal]
+    যশোর: [jessore]
+    বগুড়া: [bogra]
+    কক্সবাজার: ["cox's bazar", coxs bazar, coxsbazar]
+  position:   # Bangla words for stored English designations
+    Country Director: [পরিচালক, কান্ট্রি ডিরেক্টর]
+    Program Manager: [প্রোগ্রাম ম্যানেজার]
+    Technical Advisor: [উপদেষ্টা, কারিগরি উপদেষ্টা]
+    Medical Doctor: [ডাক্তার, চিকিৎসক]
+    Engineer: [প্রকৌশলী, ইঞ্জিনিয়ার]
+    Nutrition Advisor: [পুষ্টি উপদেষ্টা]
+    Education Specialist: [শিক্ষা বিশেষজ্ঞ]
+    Finance Manager: [অর্থ ব্যবস্থাপক]
+    Protection Officer: [সুরক্ষা কর্মকর্তা]
+
+# Example questions shown in the UI, in groups (tabs). GET /api/examples returns the flat list (every
+# group, in order); GET /api/examples?grouped=true returns the groups. Every example is checked by
+# tests/test_examples.py: it must parse with no unknown words and build without error.
+example_groups:
+  - id: summary
+    label: সারসংক্ষেপ
+    label_en: Summary
+    items:
+      - সারসংক্ষেপ
+      - ঢাকা জেলার সারসংক্ষেপ
+      - ২০২৫ সালের সারসংক্ষেপ
+      - বিদেশী বিশেষজ্ঞ সারসংক্ষেপ
+      - management summary
+      - summary 2025
+  # the BA team's report designs (FD-1 NGO list, FD-6 project report, FD-8 renewal dashboard)
+  - id: forms
+    label: এফডি রিপোর্ট
+    label_en: FD reports
+    items:
+      - এনজিও তালিকা
+      - নিবন্ধন বাতিল এনজিও
+      - এফডি-৮ নবায়ন তথ্য
+      - নবায়ন অবস্থা অনুসারে নিবন্ধন নবায়ন
+      - আসন্ন মেয়াদ শেষ নিবন্ধন নবায়ন
+      - বিভাগ অনুসারে মেয়াদোত্তীর্ণ নিবন্ধন নবায়ন
+      - প্রকল্প তালিকা
+      - বিভাগ অনুসারে প্রকল্প এলাকা
+      - শীর্ষ ১০ জেলা প্রকল্প এলাকার উপকারভোগী অনুসারে
+      - কক্সবাজারের প্রকল্প এলাকা
+      - এসডিজি অনুসারে প্রকল্প
+      - মূল খাত অনুসারে প্রকল্প
+      - স্বাস্থ্য খাতের প্রকল্প
+  - id: analysis
+    label: ব্যবস্থাপনা বিশ্লেষণ
+    label_en: Management analysis
+    items:
+      - শীর্ষ ১০ দাতা মোট বাজেট অনুসারে
+      - বছর অনুসারে প্রকল্পের মোট বাজেট
+      - ২০২৪ বনাম ২০২৫ প্রকল্পের বাজেট
+      - শীর্ষ ১০ জেলা প্রকল্পের মোট উপকারভোগী অনুসারে
+      - দাতা অনুসারে প্রকল্পের গড় বাজেট
+      - বিভাগ ও ধরন অনুসারে এনজিও
+      - নিবন্ধন অবস্থা অনুসারে এনজিও
+      - বছর অনুসারে নিবন্ধিত এনজিও
+      - বিভাগ অনুসারে নারী নেতৃত্বাধীন সক্রিয় এনজিও
+      - দেশ অনুসারে বিদেশী বিশেষজ্ঞ কতজন
+      - দেশ অনুসারে মেয়াদোত্তীর্ণ অবস্থানের বিশেষজ্ঞ
+      - জেলা ও লিঙ্গ অনুসারে বিদেশী বিশেষজ্ঞ
+      - বিশেষজ্ঞদের গড় বয়স দেশ অনুসারে
+      - পাসপোর্টের অবস্থা অনুসারে বিদেশী বিশেষজ্ঞ
+      - জেলা অনুসারে ত্রাণ বরাদ্দ
+      - শীর্ষ ১০ জেলা ত্রাণ বরাদ্দ অনুসারে
+      - বছর অনুসারে ত্রাণ বরাদ্দ
+      - শীর্ষ ১০ দাতা দেশ অনুদানের পরিমাণ অনুসারে
+      - জেলা অনুসারে এককালীন অনুদানের পরিমাণ
+      - বছর অনুসারে অনুদানের পরিমাণ
+      - উৎস অনুসারে অর্থছাড়ের পরিমাণ
+      - জেলা অনুসারে অর্থছাড়ের পরিমাণ
+      - খাত অনুসারে ব্যয়
+      - খাত ও উৎস অনুসারে ব্যয়
+      - স্বাস্থ্য খাতে জেলা অনুসারে ব্যয়
+      - খাত অনুসারে ত্রাণের ব্যয়
+  - id: details
+    label: বিস্তারিত তালিকা
+    label_en: Detailed lists
+    items:
+      - কক্সবাজারের এনজিওতে কর্মরত বিদেশী বিশেষজ্ঞদের তালিকা, প্রকল্প অনুসারে
+      - আগামী ৬০ দিনে অবস্থানের মেয়াদ শেষ হবে এমন বিশেষজ্ঞ
+      - আগামী ৯০ দিনে নিবন্ধনের মেয়াদ শেষ হবে এমন এনজিও
+      - আগামী ৯০ দিনে পাসপোর্টের মেয়াদ শেষ হবে এমন বিশেষজ্ঞ
+      - পাসপোর্টের মেয়াদোত্তীর্ণ বৈধ অবস্থানের বিশেষজ্ঞ
+      - কক্সবাজারের ত্রাণ প্রকল্প তালিকা
+      - ঢাকা জেলার এককালীন অনুদান তালিকা
+      - ত্রাণের অর্থছাড় তালিকা
+      - শিক্ষা খাতের ব্যয় তালিকা
+      - ঢাকা বিভাগের মেয়াদোত্তীর্ণ এনজিও তালিকা
+      - ০১-০১-২০২৫ থেকে ৩০-০৬-২০২৫ পর্যন্ত নিয়োগপ্রাপ্ত বিদেশী বিশেষজ্ঞ
+      - ৫০ বছরের বেশি বয়সী জাপানি বিশেষজ্ঞ
+      - ১০ কোটির বেশি বাজেটের প্রকল্প
+      - চীন ও ভারত বাদে ঢাকার বিশেষজ্ঞ পদবি অনুসারে
+  - id: english
+    label: English
+    label_en: English
+    items:
+      - management summary
+      - foreign expert summary
+      - top 10 donors by total budget
+      - top 10 districts by number of NGOs
+      - total project budget by year
+      - 2024 vs 2025 project budget
+      - NGOs by division and type
+      - NGOs by registration status
+      - foreign experts by country
+      - overstayed experts by country
+      - average age of experts by country
+      - female experts by position
+      - experts whose stay expires in the next 30 days
+      - experts whose passport expires in the next 90 days
+      - expired passport experts by country
+      - relief allocation by district
+      - top 10 districts by relief budget
+      - relief projects in Cox's Bazar by upazila
+      - top 10 donor countries by donation amount
+      - donations from USA
+      - FD-2 releases by project year
+      - fund release by district
+      - sector wise expenditure
+      - expenditure by sector and year
+      - health sector expenditure by district
+      - renewal dashboard
+      - renewals expiring soon
+      - project areas by division
+      - projects by SDG
+      - projects by main sector
+      - health sector projects
+      - NGOs whose registration expires in the next 90 days
+      - projects ending in the next 90 days
+      - experts older than 50 from Japan
+      - projects with budget over 10 crore
+      - list of foreign experts in Cox's Bazar by project
+      - foreign experts from japan by position
